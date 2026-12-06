@@ -67,12 +67,24 @@ def test_playwright_end_to_end_meridian_and_byod(tmp_path: Path) -> None:
             page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
 
             page.goto(url, wait_until="networkidle")
+            # Verify Introductory Landing Page opens at root
+            page.wait_for_selector("h1:has-text('One specification changes.')", timeout=10000)
+            page.wait_for_selector("text=98.75%", timeout=5000)
+            page.wait_for_selector("text=$385,000", timeout=5000)
+
+            # Launch Workspace into Project Meridian directly
+            page.locator("button:has-text('Launch Live Demo')").click()
             page.wait_for_selector("h2:has-text('Project Meridian')", timeout=15000)
+            page.wait_for_selector("text=One purchase order requires corrective action.", timeout=5000)
             page.wait_for_selector("text=Operational Assessment Summary:", timeout=15000)
             page.wait_for_selector("text=Decision Certificate (PDF)", timeout=5000)
 
+            # Verify refreshing a workspace URL preserves workspace instead of snapping back to landing
+            page.reload(wait_until="networkidle")
+            page.wait_for_selector("h2:has-text('Project Meridian')", timeout=15000)
+
             # Open Evidence Drawer from Overview
-            page.locator("button:has-text('Verify')").first.click()
+            page.locator("button:has-text('View verified evidence')").first.click()
             page.wait_for_selector("text=Source Evidence Inspector", timeout=5000)
             page.locator("button:has-text('Close')").click()
 

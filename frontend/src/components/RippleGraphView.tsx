@@ -40,7 +40,7 @@ function statusStyle(status: string): { border: string; bg: string; badge: strin
     case "REVALIDATION":
       return { border: "#29443C", bg: "#EAEFF0", badge: "#29443C" };
     default:
-      return { border: "#B0A99D", bg: "#FCFBF8", badge: "#5A635F" };
+      return { border: "#8B8478", bg: "#FCFBF8", badge: "#535C58" };
   }
 }
 
@@ -199,7 +199,7 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
                 </div>
                 <div
                   style={{
-                    fontSize: 12.8,
+                    fontSize: 13,
                     fontWeight: 600,
                     color: "#182724",
                     marginTop: 5,

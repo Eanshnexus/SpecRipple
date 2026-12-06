@@ -42,6 +42,11 @@ def main() -> None:
             browser = p.chromium.launch(headless=True)
             page = browser.new_page(viewport={"width": 1440, "height": 900})
             page.goto(url, wait_until="networkidle")
+            page.wait_for_selector("h1:has-text('One specification changes.')", timeout=10000)
+            page.wait_for_timeout(400)
+            page.screenshot(path=str(out_dir / "00_landing.png"), full_page=False)
+
+            page.locator("button:has-text('Launch Live Demo')").click()
             page.wait_for_selector("text=Commitment Compliance Matrix", timeout=15000)
             page.wait_for_timeout(500)
             page.screenshot(path=str(out_dir / "01_overview.png"), full_page=False)
@@ -64,7 +69,7 @@ def main() -> None:
                 page.screenshot(path=str(out_dir / fname), full_page=False)
 
             browser.close()
-        print(f"Saved 10 screenshots to {out_dir}")
+        print(f"Saved 11 screenshots to {out_dir}")
     finally:
         server.should_exit = True
         thread.join(timeout=5)

@@ -129,7 +129,8 @@ export const RecoveryIntelligenceView: React.FC<RecoveryViewProps> = ({ recovery
               <span className="mono tabular">
                 Total Modelled Impact = (Direct + Disruption Cost) + (Delay Days × Daily Delay Penalty)
               </span>
-              . Click any plan row to inspect its financial breakdown above.
+              . Cheaper direct recovery options often incur higher delay penalties—click any plan row to compare total
+              project cost above.
             </div>
           </div>
           <div style={{ display: "flex", gap: 14, fontSize: 12 }}>

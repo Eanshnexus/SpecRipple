@@ -1,24 +1,30 @@
 import React, { useEffect, useState } from "react";
 import {
   Activity,
+  AlertTriangle,
+  ArrowLeft,
   BarChart3,
   CalendarClock,
   CheckCircle2,
+  Coins,
   FileCheck2,
   GitCompareArrows,
+  HelpCircle,
   Layers,
   Network,
   ShieldAlert,
+  ShieldCheck,
   Sliders,
+  TrendingUp,
   Upload,
 } from "lucide-react";
 import {
-  fetchHealth,
   fetchProjectDetails,
   fetchProjects,
   runAnalyzeProject,
 } from "./api";
 import { EvidenceDrawer } from "./components/EvidenceDrawer";
+import { LandingPage, SpecRippleMark } from "./components/LandingPage";
 import { CounterfactualSimulatorView, RecoveryIntelligenceView } from "./components/RecoveryAndSimulatorView";
 import { RippleGraphView } from "./components/RippleGraphView";
 import { ScheduleGanttView } from "./components/ScheduleGanttView";
@@ -30,6 +36,7 @@ import {
   HumanReviewView,
 } from "./components/VaultReviewAndConsoleViews";
 import type {
+  CommitmentEvaluation,
   EvidenceItem,
   EvidenceValidationResult,
   HumanReviewItem,
@@ -50,6 +57,32 @@ type TabId =
   | "console"
   | "benchmarks"
   | "upload";
+
+const VALID_TABS: TabId[] = [
+  "overview",
+  "revisions",
+  "ripple",
+  "recovery",
+  "schedule",
+  "simulator",
+  "vault",
+  "review",
+  "console",
+  "benchmarks",
+  "upload",
+];
+
+function parseLocationState(): { surface: "landing" | "workspace"; tab: TabId } {
+  if (typeof window === "undefined") return { surface: "landing", tab: "overview" };
+  const h = (window.location.hash || "").replace(/^#/, "");
+  if (h === "workspace") return { surface: "workspace", tab: "overview" };
+  if (h.startsWith("workspace/")) {
+    const maybe = h.slice("workspace/".length) as TabId;
+    if (VALID_TABS.includes(maybe)) return { surface: "workspace", tab: maybe };
+    return { surface: "workspace", tab: "overview" };
+  }
+  return { surface: "landing", tab: "overview" };
+}
 
 interface NavGroup {
   group: string;
@@ -90,21 +123,16 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-function SpecRippleLogo() {
+function SidebarBlueprint() {
   return (
-    <svg
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <path d="M14 3.5L24.5 9L14 14.5L3.5 9L14 3.5Z" stroke="#D39262" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M24.5 14L14 19.5L3.5 14" stroke="#B87543" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M24.5 19L14 24.5L3.5 19" stroke="#8C552C" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="14" cy="9" r="1.5" fill="#B87543" />
-    </svg>
+    <div className="sidebar-blueprint" aria-hidden="true">
+      <svg viewBox="0 0 236 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0 98L58 64L124 88L192 42L236 62" stroke="#2D4A42" strokeWidth="1" />
+        <path d="M0 116L68 82L134 104L204 58L236 74" stroke="#B87543" strokeOpacity="0.28" strokeWidth="0.9" />
+        <path d="M58 64V120M124 88V120M192 42V120" stroke="#29443C" strokeOpacity="0.6" strokeWidth="0.8" />
+        <circle cx="192" cy="42" r="2.2" fill="#B87543" fillOpacity="0.45" />
+      </svg>
+    </div>
   );
 }
 
@@ -117,24 +145,64 @@ function formatUsdShort(cents: number): string {
   return `$${dollars.toLocaleString()}`;
 }
 
+function countWord(n: number, capitalize = false): string {
+  const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  const raw = n >= 0 && n < words.length ? words[n] : String(n);
+  return capitalize ? raw.charAt(0).toUpperCase() + raw.slice(1) : raw;
+}
+
+function formatDecisionHeadline(satisfied: number, violated: number, unresolved: number): string {
+  if (violated === 0 && unresolved === 0) {
+    return `All ${countWord(satisfied)} evaluated purchase order${satisfied === 1 ? "" : "s"} can be preserved without amendment.`;
+  }
+  const head =
+    violated > 0
+      ? `${countWord(violated, true)} purchase order${violated === 1 ? " requires" : "s require"} corrective action.`
+      : "No purchase orders require technical amendment.";
+  const clauses: string[] = [];
+  if (satisfied > 0) {
+    clauses.push(`${countWord(satisfied, true)} can be preserved`);
+  }
+  if (unresolved > 0) {
+    clauses.push(`${countWord(unresolved, clauses.length === 0)} await${unresolved === 1 ? "s" : ""} additional supplier evidence`);
+  }
+  if (clauses.length === 0) return head;
+  return `${head} ${clauses.join(", and ")}.`;
+}
+
+function severityRank(state: string): number {
+  if (state === "VIOLATED") return 0;
+  if (state === "UNRESOLVED") return 1;
+  return 2;
+}
+
 function statusDotColor(state: string): string {
   if (state === "SATISFIED") return "var(--status-green)";
   if (state === "VIOLATED") return "var(--status-red)";
   return "var(--status-amber)";
 }
 
+function evidenceButtonLabel(status: string): string {
+  if (status === "verified_verbatim") return "View verified evidence";
+  if (status === "verified_normalized") return "View normalized evidence";
+  if (status === "missing_source") return "Inspect missing source";
+  return "Inspect evidence";
+}
+
 export function App() {
-  const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const initialLoc = parseLocationState();
+  const [surface, setSurface] = useState<"landing" | "workspace">(initialLoc.surface);
+  const [activeTab, setActiveTab] = useState<TabId>(initialLoc.tab);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
   const [bundle, setBundle] = useState<ProjectBundleData | null>(null);
   const [job, setJob] = useState<JobRecord | null>(null);
   const [reviews, setReviews] = useState<HumanReviewItem[]>([]);
-  const [health, setHealth] = useState<{ offline_mode: boolean; mcp_server: string } | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const [revFilter, setRevFilter] = useState<string>("ALL");
+  const [matrixFilter, setMatrixFilter] = useState<"ALL" | "ACTION" | "VIOLATED" | "UNRESOLVED" | "SATISFIED">("ALL");
   const [selectedReqId, setSelectedReqId] = useState<string | null>(null);
 
   const [drawer, setDrawer] = useState<{
@@ -142,6 +210,27 @@ export function App() {
     evidence: EvidenceItem[];
     validations?: EvidenceValidationResult[];
   } | null>(null);
+
+  const navigateWorkspace = (tab: TabId = "overview") => {
+    setSurface("workspace");
+    setActiveTab(tab);
+    window.location.hash = `#workspace/${tab}`;
+  };
+
+  const navigateLanding = () => {
+    setSurface("landing");
+    window.location.hash = "#landing";
+  };
+
+  useEffect(() => {
+    const onHash = () => {
+      const next = parseLocationState();
+      setSurface(next.surface);
+      setActiveTab(next.tab);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   const loadProjectAndAnalyze = async (projectId: string, force = false) => {
     setLoading(true);
@@ -165,7 +254,6 @@ export function App() {
   };
 
   useEffect(() => {
-    fetchHealth().then(setHealth).catch(() => { });
     fetchProjects()
       .then((list) => {
         setProjects(list);
@@ -192,45 +280,141 @@ export function App() {
     (c) => (c.revised_requirement?.requirement_id ?? c.original_requirement?.requirement_id ?? null) === effectiveSelectedReqId
   );
 
+  if (surface === "landing") {
+    return (
+      <LandingPage
+        onLaunchWorkspace={(tab) => {
+          navigateWorkspace(tab ?? "overview");
+        }}
+      />
+    );
+  }
+
+  // Human-readable requirement descriptors keyed by requirement_id
+  const reqInfoById = new Map<string, { label: string; clause: string | null }>();
+  for (const ch of delta?.changes ?? []) {
+    for (const req of [ch.revised_requirement, ch.original_requirement]) {
+      if (!req) continue;
+      const prettyParam = (req.parameter || ch.parameter)
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, (m) => m.toUpperCase());
+      reqInfoById.set(req.requirement_id, {
+        label: prettyParam,
+        clause: req.clause_number ? `Clause ${req.clause_number}` : null,
+      });
+    }
+  }
+
+  // Unique POs vs requirement-to-commitment links & severity-prioritized grouped evaluations
+  const allEvaluations = impact?.evaluations ?? [];
+  const uniquePoCount =
+    bundle && bundle.purchase_orders.length > 0
+      ? bundle.purchase_orders.length
+      : new Set(allEvaluations.map((e) => e.po_id ?? e.equipment_id)).size;
+
+  const poMetaById = new Map((bundle?.purchase_orders ?? []).map((p) => [p.po_id, p]));
+
+  const filteredEvaluations = allEvaluations.filter((ev) => {
+    if (matrixFilter === "ALL") return true;
+    if (matrixFilter === "ACTION") return ev.compliance_state !== "SATISFIED";
+    return ev.compliance_state === matrixFilter;
+  });
+
+  const poGroupsMap = new Map<string, CommitmentEvaluation[]>();
+  for (const ev of filteredEvaluations) {
+    const key = ev.po_id ?? ev.equipment_id;
+    const list = poGroupsMap.get(key) ?? [];
+    list.push(ev);
+    poGroupsMap.set(key, list);
+  }
+
+  const orderedRows: Array<{ ev: CommitmentEvaluation; isGroupStart: boolean; groupSize: number; poSupplier?: string }> = [];
+  const sortedGroups = Array.from(poGroupsMap.entries()).sort((a, b) => {
+    const minRankA = Math.min(...a[1].map((x) => severityRank(x.compliance_state)));
+    const minRankB = Math.min(...b[1].map((x) => severityRank(x.compliance_state)));
+    if (minRankA !== minRankB) return minRankA - minRankB;
+    return a[0].localeCompare(b[0]);
+  });
+  for (const [poKey, items] of sortedGroups) {
+    items.sort((x, y) => {
+      const rDiff = severityRank(x.compliance_state) - severityRank(y.compliance_state);
+      return rDiff !== 0 ? rDiff : x.requirement_id.localeCompare(y.requirement_id);
+    });
+    const meta = poMetaById.get(poKey);
+    items.forEach((ev, idx) => {
+      orderedRows.push({
+        ev,
+        isGroupStart: idx === 0,
+        groupSize: items.length,
+        poSupplier: meta?.supplier,
+      });
+    });
+  }
+
+  const satPoCount = impact?.summary.satisfied_commitments ?? 0;
+  const vioPoCount = impact?.summary.violated_commitments ?? 0;
+  const unresPoCount = impact?.summary.unresolved_commitments ?? 0;
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
         <div className="sidebar-brand">
-          <div className="brand-lockup">
-            <SpecRippleLogo />
-            <h1>SpecRipple</h1>
-          </div>
-          <p>Procurement Intelligence</p>
+          <button
+            type="button"
+            className="sidebar-brand-btn"
+            onClick={navigateLanding}
+            title="Return to SpecRipple Landing Page"
+          >
+            <div className="brand-lockup">
+              <SpecRippleMark size={28} />
+              <h1>SpecRipple</h1>
+            </div>
+            <p>Procurement Intelligence</p>
+            <span className="sidebar-home-hint">
+              <ArrowLeft size={11} /> Product Home
+            </span>
+          </button>
         </div>
         <nav className="nav-list" aria-label="Primary Navigation">
           {NAV_GROUPS.map((grp) => (
-            <React.Fragment key={grp.group}>
+            <div className="nav-group" key={grp.group}>
               <div className="nav-group-label">{grp.group}</div>
               {grp.items.map((t) => (
                 <button
                   key={t.id}
                   className={`nav-btn ${activeTab === t.id ? "active" : ""}`}
-                  onClick={() => setActiveTab(t.id)}
+                  onClick={() => navigateWorkspace(t.id)}
                 >
                   {t.icon}
                   <span>{t.label}</span>
                 </button>
               ))}
-            </React.Fragment>
+            </div>
           ))}
         </nav>
-        <div className="sidebar-footer">
-          <div>Mode: {health?.offline_mode ? "Offline Deterministic + NLP" : "Hybrid"}</div>
-          <div className="mono" style={{ marginTop: 3, color: "#a9b5b0" }}>
-            ECMR Engine · MCP Ready
-          </div>
-        </div>
+        <SidebarBlueprint />
       </aside>
 
       <div className="main-area">
         <header className="topbar">
           <div className="topbar-left">
             <div className="topbar-breadcrumb">
+              <button
+                type="button"
+                onClick={navigateLanding}
+                style={{
+                  background: "none",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  color: "var(--copper)",
+                  fontWeight: 600,
+                  fontSize: 12,
+                }}
+              >
+                Product Home
+              </button>
+              <span>/</span>
               <span>Projects</span>
               <span>/</span>
               <select
@@ -304,17 +488,21 @@ export function App() {
                   </div>
                   <h2 className="editorial-title">{bundle.project_name}</h2>
                   <p className="editorial-sub">
-                    {delta.summary.material ?? 0} material engineering revision(s) across {impact.evaluations.length} active
-                    procurement commitment(s). Baseline completion Day{" "}
+                    {delta.summary.material ?? 0} material engineering revision(s) evaluated across{" "}
+                    <strong>{uniquePoCount}</strong> unique purchase order(s) ({allEvaluations.length}{" "}
+                    requirement-to-commitment links). Baseline completion Day{" "}
                     <span className="mono">{bundle.baseline_completion_day}</span> · Budget cap{" "}
                     <span className="mono">${(bundle.budget_cap_cents / 100).toLocaleString()}</span>.
                   </p>
                 </div>
-                <div style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>
-                  <button className="btn" onClick={() => setActiveTab("ripple")}>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", flexShrink: 0 }}>
+                  <button className="btn" onClick={() => navigateWorkspace("ripple")}>
                     Inspect Ripple Graph
                   </button>
-                  <button className="btn btn-copper" onClick={() => setActiveTab("recovery")}>
+                  <button className="btn" onClick={() => navigateWorkspace("review")}>
+                    Review Outstanding RFIs ({impact.rfi_drafts.length})
+                  </button>
+                  <button className="btn btn-copper" onClick={() => navigateWorkspace("recovery")}>
                     View Recovery Plan
                   </button>
                 </div>
@@ -322,82 +510,147 @@ export function App() {
 
               <div className="decision-briefing">
                 <div className="decision-kicker">
-                  {(impact.summary.violated_commitments ?? 0) > 0 || (impact.summary.unresolved_commitments ?? 0) > 0
-                    ? "DECISION REQUIRED"
-                    : "PROCUREMENT ALIGNED"}
+                  {vioPoCount > 0 || unresPoCount > 0 ? "DECISION REQUIRED" : "PROCUREMENT ALIGNED"}
                 </div>
                 <div className="decision-headline">
-                  {(impact.summary.violated_commitments ?? 0) > 0
-                    ? `${impact.summary.violated_commitments} procurement order(s) require corrective action.`
-                    : "No violated procurement orders detected under active evidence."}
+                  {formatDecisionHeadline(satPoCount, vioPoCount, unresPoCount)}
                 </div>
                 <div className="decision-detail">
                   <strong>Operational Assessment Summary:</strong> Detected{" "}
                   <strong>{delta.summary.material ?? 0}</strong> material change(s) and filtered{" "}
-                  <strong>{delta.summary.equivalent_rewrite ?? 0}</strong> equivalent rewrite(s).{" "}
-                  <strong>{impact.summary.satisfied_commitments ?? 0}</strong> commitment(s) are safely preserved,{" "}
-                  <strong>{impact.summary.violated_commitments ?? 0}</strong> violated commitment(s) require corrective
-                  action, and <strong>{impact.summary.unresolved_commitments ?? 0}</strong> commitment(s) remain{" "}
-                  <span className="mono">UNRESOLVED</span> pending {impact.rfi_drafts.length} targeted RFI(s).{" "}
+                  <strong>{delta.summary.equivalent_rewrite ?? 0}</strong> equivalent rewrite(s) across{" "}
+                  <strong>{uniquePoCount}</strong> purchase order(s). <strong>{satPoCount}</strong> purchase order(s)
+                  are safely preserved, <strong>{vioPoCount}</strong> require corrective recovery, and{" "}
+                  <strong>{unresPoCount}</strong> remain <span className="mono">UNRESOLVED</span> pending{" "}
+                  {impact.rfi_drafts.length} targeted RFI(s).{" "}
                   {recovery.partial_recovery
                     ? "Recovery readiness is CONDITIONAL / PARTIAL until open RFIs are resolved."
                     : ""}
                 </div>
               </div>
 
-              <div className="metric-strip">
-                <div className="metric-cell">
-                  <div className="metric-label">Preserved</div>
-                  <div className="metric-value" style={{ color: "var(--status-green)" }}>
-                    {String(impact.summary.satisfied_commitments ?? 0).padStart(2, "0")}
+              <div className="kpi-grid">
+                <div className="kpi-card">
+                  <div className="kpi-head">
+                    <ShieldCheck size={15} color="#34765C" />
+                    <div className="kpi-label">Preserved POs</div>
                   </div>
-                  <div className="metric-sub">Verified compliant</div>
-                </div>
-                <div className="metric-cell">
-                  <div className="metric-label">Violated</div>
-                  <div className="metric-value" style={{ color: "var(--status-red)" }}>
-                    {String(impact.summary.violated_commitments ?? 0).padStart(2, "0")}
+                  <div className="kpi-value" style={{ color: "var(--status-green)" }}>
+                    {String(satPoCount).padStart(2, "0")}
                   </div>
-                  <div className="metric-sub">Requires PO amendment</div>
+                  <div className="kpi-sub">Verified compliant orders</div>
                 </div>
-                <div className="metric-cell">
-                  <div className="metric-label">Unresolved</div>
-                  <div className="metric-value" style={{ color: "var(--status-amber)" }}>
-                    {String(impact.summary.unresolved_commitments ?? 0).padStart(2, "0")}
+
+                <div className="kpi-card">
+                  <div className="kpi-head">
+                    <AlertTriangle size={15} color="#B4473E" />
+                    <div className="kpi-label">Violated POs</div>
                   </div>
-                  <div className="metric-sub">{impact.rfi_drafts.length} targeted RFI(s)</div>
+                  <div className="kpi-value" style={{ color: "var(--status-red)" }}>
+                    {String(vioPoCount).padStart(2, "0")}
+                  </div>
+                  <div className="kpi-sub">Requires PO amendment</div>
                 </div>
-                <div className="metric-cell">
-                  <div className="metric-label">Recovery Cost</div>
-                  <div className="metric-value">
+
+                <div className="kpi-card">
+                  <div className="kpi-head">
+                    <HelpCircle size={15} color="#B68A32" />
+                    <div className="kpi-label">Unresolved POs</div>
+                  </div>
+                  <div className="kpi-value" style={{ color: "var(--status-amber)" }}>
+                    {String(unresPoCount).padStart(2, "0")}
+                  </div>
+                  <div className="kpi-sub">{impact.rfi_drafts.length} targeted RFI(s) drafted</div>
+                </div>
+
+                <div className="kpi-card">
+                  <div className="kpi-head">
+                    <Coins size={15} color="#182724" />
+                    <div className="kpi-label">Recovery Expenditure</div>
+                  </div>
+                  <div className="kpi-value">
                     {recPlan
                       ? formatUsdShort(recPlan.direct_cost_cents + recPlan.disruption_cost_cents)
                       : recovery.status}
                   </div>
-                  <div className="metric-sub">
+                  <div className="kpi-sub">
                     {recPlan ? `+${recPlan.delay_days}d delay · ${recovery.pareto_frontier.length} Pareto plans` : "Check constraints"}
                   </div>
                 </div>
-                <div className="metric-cell">
-                  <div className="metric-label">Material Revisions</div>
-                  <div className="metric-value" style={{ color: "var(--copper)" }}>
+
+                <div className="kpi-card">
+                  <div className="kpi-head">
+                    <TrendingUp size={15} color="#B87543" />
+                    <div className="kpi-label">Total Modelled Impact</div>
+                  </div>
+                  <div className="kpi-value" style={{ color: "var(--copper)" }}>
+                    {recPlan ? formatUsdShort(recPlan.total_impact_cents) : recovery.status}
+                  </div>
+                  <div className="kpi-sub">
+                    {recPlan ? "Direct + disruption + delay penalty" : "See Pareto plans"}
+                  </div>
+                </div>
+
+                <div className="kpi-card">
+                  <div className="kpi-head">
+                    <Layers size={15} color="#182724" />
+                    <div className="kpi-label">Material Revisions</div>
+                  </div>
+                  <div className="kpi-value">
                     {String(delta.summary.material ?? 0).padStart(2, "0")}
                   </div>
-                  <div className="metric-sub">+{delta.summary.equivalent_rewrite ?? 0} equiv. rewrites filtered</div>
+                  <div className="kpi-sub">+{delta.summary.equivalent_rewrite ?? 0} equiv. rewrites filtered</div>
                 </div>
               </div>
 
               <div className="panel">
                 <div className="panel-header">
-                  <div>
-                    <h3 className="panel-title">Commitment Compliance Matrix (3-State Selective Propagation)</h3>
-                    <div style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 2 }}>
-                      Confidence estimates decision correctness from source completeness, alignment &amp; SHA-256
-                      verification. High confidence in <span className="mono">UNRESOLVED</span> reflects certainty that
-                      evidence is missing—not compliance.
+                  <div style={{ flex: "1 1 420px", minWidth: 0 }}>
+                    <h3 className="panel-title">
+                      Commitment Compliance Matrix ({allEvaluations.length} Requirement Links Across {uniquePoCount}{" "}
+                      Purchase Orders)
+                    </h3>
+                    <div style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 3 }}>
+                      Grouped by purchase order with violated and unresolved findings prioritized first. Classification
+                      confidence reflects evidence completeness, alignment, and SHA-256 provenance—not the probability
+                      that equipment is technically compliant.
                     </div>
                   </div>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                    {(
+                      [
+                        { id: "ALL", label: `All (${allEvaluations.length})` },
+                        {
+                          id: "ACTION",
+                          label: `Action Needed (${allEvaluations.filter((e) => e.compliance_state !== "SATISFIED").length})`,
+                        },
+                        {
+                          id: "VIOLATED",
+                          label: `Violated (${allEvaluations.filter((e) => e.compliance_state === "VIOLATED").length})`,
+                        },
+                        {
+                          id: "UNRESOLVED",
+                          label: `Unresolved (${allEvaluations.filter((e) => e.compliance_state === "UNRESOLVED").length})`,
+                        },
+                        {
+                          id: "SATISFIED",
+                          label: `Satisfied (${allEvaluations.filter((e) => e.compliance_state === "SATISFIED").length})`,
+                        },
+                      ] as const
+                    ).map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        className={`btn ${matrixFilter === f.id ? "btn-primary" : ""}`}
+                        style={{ height: 27, fontSize: 11.5, padding: "0 10px" }}
+                        onClick={() => setMatrixFilter(f.id)}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+
                 <table className="data-table">
                   <thead>
                     <tr>
@@ -411,89 +664,125 @@ export function App() {
                     </tr>
                   </thead>
                   <tbody>
-                    {impact.evaluations.map((ev) => (
-                      <tr key={ev.eval_id}>
-                        <td>
-                          <div className="mono" style={{ fontWeight: 700, color: "var(--deep-ink)" }}>
-                            {ev.po_id}
-                          </div>
-                          <div style={{ fontSize: 12, color: "var(--ink-muted)" }}>{ev.equipment_id}</div>
-                        </td>
-                        <td className="mono">{ev.requirement_id}</td>
-                        <td className="mono">
-                          {ev.observed_value !== null ? `${ev.observed_value} ${ev.observed_unit ?? ""}` : "MISSING"}{" "}
-                          <span style={{ color: "var(--ink-muted)" }}>/</span>{" "}
-                          {String(ev.required_value ?? "")} {ev.required_unit ?? ""}
-                        </td>
-                        <td>
-                          <span className="status-inline">
-                            <span
-                              className="status-dot"
-                              style={{ backgroundColor: statusDotColor(ev.compliance_state) }}
-                            />
-                            <span>{ev.compliance_state}</span>
-                          </span>
-                        </td>
-                        <td>
-                          {(() => {
-                            const actions: React.ReactNode[] = [];
-                            if (ev.procurement_amendment_required) {
-                              actions.push(
-                                <span key="amend" style={{ color: "var(--status-red)", fontWeight: 600, fontSize: 12 }}>
-                                  Amend PO
-                                </span>
-                              );
-                            }
-                            if (ev.revalidation_required) {
-                              actions.push(
-                                <span key="reval" style={{ color: "var(--forest-slate)", fontWeight: 600, fontSize: 12 }}>
-                                  Revalidate (Admin)
-                                </span>
-                              );
-                            }
-                            if (ev.finding.escalate) {
-                              actions.push(
-                                <span key="rfi" style={{ color: "var(--status-amber)", fontWeight: 600, fontSize: 12 }}>
-                                  Request evidence
-                                </span>
-                              );
-                            }
-                            if (actions.length === 0) {
-                              return <span style={{ color: "var(--ink-muted)", fontSize: 12 }}>Preserve</span>;
-                            }
-                            return (
-                              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                                {actions.map((act, idx) => (
-                                  <React.Fragment key={idx}>
-                                    {idx > 0 && <span style={{ color: "var(--ink-muted)" }}>·</span>}
-                                    {act}
-                                  </React.Fragment>
-                                ))}
+                    {orderedRows.map(({ ev, isGroupStart, groupSize, poSupplier }) => {
+                      const reqMeta = reqInfoById.get(ev.requirement_id);
+                      const fallbackReqName = ev.requirement_id.replace(/^.*?-(?=REQ)/i, "");
+                      return (
+                        <tr
+                          key={ev.eval_id}
+                          style={
+                            isGroupStart
+                              ? { borderTop: "1px solid var(--hairline-strong)" }
+                              : undefined
+                          }
+                        >
+                          <td>
+                            {isGroupStart ? (
+                              <>
+                                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                  <span className="mono" style={{ fontWeight: 700, color: "var(--deep-ink)" }}>
+                                    {ev.po_id ?? ev.equipment_id}
+                                  </span>
+                                  <span style={{ fontSize: 11, color: "var(--ink-muted)" }}>
+                                    ({groupSize} link{groupSize === 1 ? "" : "s"})
+                                  </span>
+                                </div>
+                                <div style={{ fontSize: 12, color: "var(--graphite)" }}>
+                                  {ev.equipment_id}
+                                  {poSupplier ? ` · ${poSupplier}` : ""}
+                                </div>
+                              </>
+                            ) : (
+                              <div className="mono" style={{ fontSize: 11.5, color: "var(--ink-muted)", paddingLeft: 8 }}>
+                                ↳ {ev.po_id ?? ev.equipment_id} · {ev.equipment_id}
                               </div>
-                            );
-                          })()}
-                        </td>
-                        <td className="mono">
-                          {ev.finding.confidence !== null ? `${(ev.finding.confidence * 100).toFixed(0)}%` : "—"} (
-                          {ev.finding.confidence_type === "calibrated" ? "cal" : "raw"})
-                        </td>
-                        <td>
-                          <button
-                            className="btn"
-                            style={{ height: 26, fontSize: 11.5, padding: "0 10px" }}
-                            onClick={() =>
-                              setDrawer({
-                                title: `${ev.po_id} · ${ev.equipment_id}`,
-                                evidence: ev.finding.evidence,
-                                validations: ev.finding.evidence_validations,
-                              })
-                            }
-                          >
-                            Verify ({ev.finding.evidence_validation_status})
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                            )}
+                          </td>
+                          <td title={ev.requirement_id}>
+                            <div style={{ fontWeight: 600, color: "var(--deep-ink)" }}>
+                              {reqMeta ? reqMeta.label : fallbackReqName}
+                            </div>
+                            <div className="mono" style={{ fontSize: 11, color: "var(--ink-muted)" }}>
+                              {reqMeta?.clause ? `${reqMeta.clause} · ` : ""}
+                              {ev.requirement_id}
+                            </div>
+                          </td>
+                          <td className="mono">
+                            {ev.observed_value !== null ? `${ev.observed_value} ${ev.observed_unit ?? ""}` : "MISSING"}{" "}
+                            <span style={{ color: "var(--ink-muted)" }}>/</span>{" "}
+                            {String(ev.required_value ?? "")} {ev.required_unit ?? ""}
+                          </td>
+                          <td>
+                            <span className="status-inline">
+                              <span
+                                className="status-dot"
+                                style={{ backgroundColor: statusDotColor(ev.compliance_state) }}
+                              />
+                              <span>{ev.compliance_state}</span>
+                            </span>
+                          </td>
+                          <td>
+                            {(() => {
+                              const actions: React.ReactNode[] = [];
+                              if (ev.procurement_amendment_required) {
+                                actions.push(
+                                  <span key="amend" style={{ color: "var(--status-red)", fontWeight: 600, fontSize: 12 }}>
+                                    Amend PO
+                                  </span>
+                                );
+                              }
+                              if (ev.revalidation_required) {
+                                actions.push(
+                                  <span key="reval" style={{ color: "var(--forest-slate)", fontWeight: 600, fontSize: 12 }}>
+                                    Revalidate (Admin)
+                                  </span>
+                                );
+                              }
+                              if (ev.finding.escalate) {
+                                actions.push(
+                                  <span key="rfi" style={{ color: "var(--status-amber)", fontWeight: 600, fontSize: 12 }}>
+                                    Request evidence
+                                  </span>
+                                );
+                              }
+                              if (actions.length === 0) {
+                                return <span style={{ color: "var(--ink-muted)", fontSize: 12 }}>Preserve</span>;
+                              }
+                              return (
+                                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                                  {actions.map((act, idx) => (
+                                    <React.Fragment key={idx}>
+                                      {idx > 0 && <span style={{ color: "var(--ink-muted)" }}>·</span>}
+                                      {act}
+                                    </React.Fragment>
+                                  ))}
+                                </div>
+                              );
+                            })()}
+                          </td>
+                          <td className="mono">
+                            {ev.finding.confidence !== null ? `${(ev.finding.confidence * 100).toFixed(0)}%` : "—"} (
+                            {ev.finding.confidence_type === "calibrated" ? "cal" : "raw"})
+                          </td>
+                          <td>
+                            <button
+                              className="btn"
+                              title={`Verification status: ${ev.finding.evidence_validation_status}`}
+                              style={{ height: 26, fontSize: 11.5, padding: "0 10px" }}
+                              onClick={() =>
+                                setDrawer({
+                                  title: `${ev.po_id ?? ev.equipment_id} · ${ev.equipment_id}`,
+                                  evidence: ev.finding.evidence,
+                                  validations: ev.finding.evidence_validations,
+                                })
+                              }
+                            >
+                              {evidenceButtonLabel(ev.finding.evidence_validation_status)}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -700,7 +989,7 @@ export function App() {
                 fetchProjects().then(setProjects);
                 setSelectedId(newId);
                 loadProjectAndAnalyze(newId);
-                setActiveTab("overview");
+                navigateWorkspace("overview");
               }}
             />
           )}
