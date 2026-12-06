@@ -85,14 +85,12 @@ python -m venv .venv
 
 | Artifact | Location | Notes / Verification |
 |---|---|---|
-| **Final Pitch Deck (PPTX)** | [`submission/SpecRipple_Final_Pitch_Deck.pptx`](submission/SpecRipple_Final_Pitch_Deck.pptx) | `10` slides, `873,751` bytes, vector diagram, focused Ripple Graph & live 9-tool screenshot |
-| **Final Pitch Deck (PDF)** | `submission/SpecRipple_Final_Pitch_Deck.pdf` *(pending manual export)* | Open `SpecRipple_Final_Pitch_Deck.pptx` in PowerPoint -> File -> Export -> PDF (`soffice` is not installed & PowerPoint was open) |
-| **Final Demo Video (< 5 min)** | [`submission/SpecRipple_Final_Demo.mp4`](submission/SpecRipple_Final_Demo.mp4) | **`00:04:26.16` (`266.16s`)**, `8,109,155` bytes, `1280x720 H.264` + `AAC` narration + `mov_text` captions ([`.srt`](submission/SpecRipple_Final_Demo.srt)) |
+| **Final Pitch Deck (PDF & PPTX)** | [`submission/SpecRipple — Kaya AI Grand Challenge.pdf`](submission/SpecRipple%20—%20Kaya%20AI%20Grand%20Challenge.pdf) / `.pptx` | Team Hack_Nexus final competition presentation |
+| **Final Demo Video (< 5 min, Silent)** | `submission/SpecRipple_Final_Demo.mp4` *(excluded from Git, kept locally)* | Silent `1280x720 H.264` UI walkthrough covering Landing Page, Overview, Ripple Graph, Recovery, MCP & Benchmarks |
 | **Decision Certificate (PDF & JSON)** | [`submission/project-meridian_decision_certificate.pdf`](submission/project-meridian_decision_certificate.pdf) / [`.json`](submission/project-meridian_decision_certificate.json) | Verified content, `$250,000` recommended plan, conditional partial readiness, SHA-256 hashes |
-| **Devpost Submission Text** | [`submission/DEVPOST.md`](submission/DEVPOST.md) | Ready to paste (fill in team placeholders) |
-| **Frontend Screenshots** | `reports/screenshots/01_overview.png` – `10_benchmark_lab.png` | Captured against rebuilt production UI at `1440x900` |
+| **Devpost Submission Text** | [`submission/DEVPOST.md`](submission/DEVPOST.md) | Ready to paste (Team Hack_Nexus — Vellore Institute of Technology, Vellore) |
+| **Frontend Screenshots (15)** | [`screenshots/`](screenshots/) (`01_landing_hero.png` – `15_benchmark_lab.png`) | Captured against rebuilt production UI at `1440x900` |
 
-### Remaining Manual Steps Before Upload
-1. Fill in student team member names & institutions in [`submission/DEVPOST.md`](submission/DEVPOST.md), [`README.md`](README.md), and Slide 1 of [`submission/SpecRipple_Final_Pitch_Deck.pptx`](submission/SpecRipple_Final_Pitch_Deck.pptx).
-2. Close your open preview of old `SpecRipple_Pitch_Deck.pptx`, open `submission/SpecRipple_Final_Pitch_Deck.pptx` in PowerPoint, add team names on Slide 1, and **Export -> Create PDF/XPS** as `submission/SpecRipple_Final_Pitch_Deck.pdf`.
-3. Upload code repo link, `SpecRipple_Final_Demo.mp4`, `SpecRipple_Final_Pitch_Deck.pdf`, and `DEVPOST.md` text on Devpost (Track 03, Students Division) prior to `2026-12-06 23:45 IST`.
+### Team Details
+- **Team:** Team Hack_Nexus (`Vellore Institute of Technology, Vellore`)
+- **Members:** Ekkansh Gupta, Param Vansh Singh, Aditya Srivastava

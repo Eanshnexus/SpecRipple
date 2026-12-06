@@ -5,7 +5,7 @@
 
 Built for the **Kaya AI Grand Challenge — Track 03: Vertical Agents** (Students Division).
 
-![SpecRipple Landing Page](reports/screenshots/00_landing.png)
+![SpecRipple Landing Page](screenshots/01_landing_hero.png)
 
 ---
 
@@ -57,15 +57,15 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`DECISIONS.md`](DECISION
 
 ## Frontend Screenshots
 
-All screenshots below are captured directly from the verified production UI ([`reports/screenshots/`](reports/screenshots/)):
+All screenshots below are captured directly from the verified production UI ([`screenshots/`](screenshots/)):
 
 | Project Overview & PO Matrix | Causal Dependency Ripple Graph |
 |---|---|
-| ![Project Overview](reports/screenshots/01_overview.png) | ![Ripple Graph](reports/screenshots/03_ripple_graph.png) |
+| ![Project Overview](screenshots/03_overview_dashboard.png) | ![Ripple Graph](screenshots/07_ripple_graph_focused.png) |
 
 | Recovery Pareto Optimization | Agent & Live 9-Tool MCP Console |
 |---|---|
-| ![Recovery Intelligence](reports/screenshots/04_recovery_pareto.png) | ![Agent Console](reports/screenshots/09_agent_console.png) |
+| ![Recovery Intelligence](screenshots/09_recovery_pareto.png) | ![Agent Console](screenshots/14_agent_mcp_console.png) |
 
 ---
 
@@ -216,10 +216,10 @@ SpecRipple/
 ├── datasets/                  # Manifest + included Project Meridian synthetic sample
 ├── benchmarks/ground_truth/   # Sample ground truth (full synthetic splits generated on demand)
 ├── results/                   # Canonical RESULTS.json benchmark output and generated charts
-├── reports/                   # Technical audits & refreshed UI screenshots (reports/screenshots/)
-├── docs/                      # Architecture, API, MCP, Evaluation, Data, Limitations docs
-├── scripts/                   # Demo CLI, Amber MCP simulator, dataset gen, eval, screenshot scripts
-├── submission/                # Final pitch deck (PPTX), Decision Certificate (PDF/JSON), DEVPOST.md
+├── reports/                   # Technical and final audit reports
+├── screenshots/               # 15 high-resolution UI screenshots across all views
+├── scripts/                   # Demo CLI, Amber MCP simulator, dataset gen, eval, capture scripts
+├── submission/                # Final pitch deck (PDF/PPTX), Decision Certificate, DEVPOST.md
 ├── tests/                     # Unit, integration, property-based, hardening, and Playwright E2E tests
 ├── models/                    # Validation-fitted confidence calibrator parameters
 ├── DECISIONS.md               # Architecture and modeling decision log
@@ -243,12 +243,15 @@ SpecRipple/
 
 - **Event:** Kaya AI Grand Challenge — The Dawn of Superintelligence
 - **Track & Division:** Track 03 — Vertical Agents (Amber sub-agents) · Students Division
-- **Team Members:** `[Member 1 Name — Institution]`, `[Member 2 Name — Institution]`
+- **Team:** **Team Hack_Nexus** — Vellore Institute of Technology, Vellore
+  - Ekkansh Gupta
+  - Param Vansh Singh
+  - Aditya Srivastava
 - **Deliverables:**
-  - Pitch Deck: [`submission/SpecRipple_Final_Pitch_Deck.pptx`](submission/SpecRipple_Final_Pitch_Deck.pptx) *(PDF export `SpecRipple_Final_Pitch_Deck.pdf` pending manual PowerPoint export)*
+  - Pitch Deck: [`submission/SpecRipple — Kaya AI Grand Challenge.pdf`](submission/SpecRipple%20—%20Kaya%20AI%20Grand%20Challenge.pdf) & [PPTX](submission/SpecRipple%20—%20Kaya%20AI%20Grand%20Challenge.pptx)
   - Decision Certificate Sample: [`submission/project-meridian_decision_certificate.pdf`](submission/project-meridian_decision_certificate.pdf) & [JSON](submission/project-meridian_decision_certificate.json)
   - Devpost Summary & Release Report: [`submission/DEVPOST.md`](submission/DEVPOST.md) & [`RELEASE_REPORT.md`](RELEASE_REPORT.md)
-  - Demonstration Video (`< 5 min`): Local rendered asset (`submission/SpecRipple_Final_Demo.mp4`, excluded from Git history; hosted Devpost/GitHub Release URL `[PENDING_HOSTED_VIDEO_URL]`)
+  - Demonstration Video (`< 5 min`, silent walkthrough): Local asset `submission/SpecRipple_Final_Demo.mp4` (excluded from Git history; hosted Devpost/GitHub Release URL `[PENDING_HOSTED_VIDEO_URL]`)
 
 ---
 

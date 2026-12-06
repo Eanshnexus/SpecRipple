@@ -2,8 +2,9 @@
 
 **Selected Track:** Track 03 — Vertical Agents (Amber sub-agents)  
 **Division:** Students  
-**Team Members:** `[Member 1 Name — Institution]`, `[Member 2 Name — Institution]` *(2–4 student team members)*
-
+**Team Name:** Team Hack_Nexus  
+**Institution:** Vellore Institute of Technology, Vellore  
+**Team Members:** Ekkansh Gupta, Param Vansh Singh, Aditya Srivastava  
 ---
 
 ## Tagline
