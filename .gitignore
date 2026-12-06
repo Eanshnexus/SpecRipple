@@ -7,11 +7,15 @@ build/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.hypothesis/
 data/
 node_modules/
 frontend/dist/
+frontend/tsconfig.tsbuildinfo
 .env
 *.db
+*.sqlite*
+*.mp4
 datasets/dev/
 datasets/val/
 datasets/test_a/
