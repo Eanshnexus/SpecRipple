@@ -1,0 +1,6 @@
+submittal_id,equipment_id,po_id,status,approved_spec_version,approval_date,invalidated_by_material_change,revalidation_lead_days
+SUB-101,EQ-001,PO-101,APPROVED,1.0,2026-10-15,True,7
+SUB-102,EQ-002,PO-102,APPROVED,1.0,2026-10-15,True,7
+SUB-103,EQ-003,PO-103,APPROVED,1.0,2026-10-15,True,7
+SUB-104,EQ-004,PO-104,APPROVED,1.0,2026-10-15,True,7
+SUB-105,EQ-005,PO-105,APPROVED,1.0,2026-10-15,True,7

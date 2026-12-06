@@ -1,0 +1,1349 @@
+{
+  "synthetic_disclosure": "All projects, vendors, equipment, and financials in datasets/ are synthetic.",
+  "splits": {
+    "samples": [
+      {
+        "project_id": "project-meridian",
+        "split": "samples",
+        "seed": 20261206,
+        "template_family": "family_ufgs_tabular"
+      }
+    ],
+    "dev": [
+      {
+        "project_id": "dev-elec-001",
+        "split": "dev",
+        "seed": 10000,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-002",
+        "split": "dev",
+        "seed": 10001,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-003",
+        "split": "dev",
+        "seed": 10002,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-004",
+        "split": "dev",
+        "seed": 10003,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-005",
+        "split": "dev",
+        "seed": 10004,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-006",
+        "split": "dev",
+        "seed": 10005,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-007",
+        "split": "dev",
+        "seed": 10006,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-008",
+        "split": "dev",
+        "seed": 10007,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-009",
+        "split": "dev",
+        "seed": 10008,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-010",
+        "split": "dev",
+        "seed": 10009,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-011",
+        "split": "dev",
+        "seed": 10010,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-012",
+        "split": "dev",
+        "seed": 10011,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-013",
+        "split": "dev",
+        "seed": 10012,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-014",
+        "split": "dev",
+        "seed": 10013,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-015",
+        "split": "dev",
+        "seed": 10014,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-016",
+        "split": "dev",
+        "seed": 10015,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-017",
+        "split": "dev",
+        "seed": 10016,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-018",
+        "split": "dev",
+        "seed": 10017,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-019",
+        "split": "dev",
+        "seed": 10018,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-020",
+        "split": "dev",
+        "seed": 10019,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-021",
+        "split": "dev",
+        "seed": 10020,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-022",
+        "split": "dev",
+        "seed": 10021,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-023",
+        "split": "dev",
+        "seed": 10022,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-024",
+        "split": "dev",
+        "seed": 10023,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-025",
+        "split": "dev",
+        "seed": 10024,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-026",
+        "split": "dev",
+        "seed": 10025,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-027",
+        "split": "dev",
+        "seed": 10026,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-028",
+        "split": "dev",
+        "seed": 10027,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-029",
+        "split": "dev",
+        "seed": 10028,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-030",
+        "split": "dev",
+        "seed": 10029,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-031",
+        "split": "dev",
+        "seed": 10030,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-032",
+        "split": "dev",
+        "seed": 10031,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-033",
+        "split": "dev",
+        "seed": 10032,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-034",
+        "split": "dev",
+        "seed": 10033,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-035",
+        "split": "dev",
+        "seed": 10034,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-036",
+        "split": "dev",
+        "seed": 10035,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-037",
+        "split": "dev",
+        "seed": 10036,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-038",
+        "split": "dev",
+        "seed": 10037,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-039",
+        "split": "dev",
+        "seed": 10038,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-040",
+        "split": "dev",
+        "seed": 10039,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-041",
+        "split": "dev",
+        "seed": 10040,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-042",
+        "split": "dev",
+        "seed": 10041,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-043",
+        "split": "dev",
+        "seed": 10042,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-044",
+        "split": "dev",
+        "seed": 10043,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-045",
+        "split": "dev",
+        "seed": 10044,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-046",
+        "split": "dev",
+        "seed": 10045,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-047",
+        "split": "dev",
+        "seed": 10046,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-048",
+        "split": "dev",
+        "seed": 10047,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-049",
+        "split": "dev",
+        "seed": 10048,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-050",
+        "split": "dev",
+        "seed": 10049,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-051",
+        "split": "dev",
+        "seed": 10050,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-052",
+        "split": "dev",
+        "seed": 10051,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-053",
+        "split": "dev",
+        "seed": 10052,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-054",
+        "split": "dev",
+        "seed": 10053,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-055",
+        "split": "dev",
+        "seed": 10054,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-056",
+        "split": "dev",
+        "seed": 10055,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-057",
+        "split": "dev",
+        "seed": 10056,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-058",
+        "split": "dev",
+        "seed": 10057,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-059",
+        "split": "dev",
+        "seed": 10058,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-060",
+        "split": "dev",
+        "seed": 10059,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-061",
+        "split": "dev",
+        "seed": 10060,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-062",
+        "split": "dev",
+        "seed": 10061,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-063",
+        "split": "dev",
+        "seed": 10062,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-064",
+        "split": "dev",
+        "seed": 10063,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-065",
+        "split": "dev",
+        "seed": 10064,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-066",
+        "split": "dev",
+        "seed": 10065,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-067",
+        "split": "dev",
+        "seed": 10066,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-068",
+        "split": "dev",
+        "seed": 10067,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-069",
+        "split": "dev",
+        "seed": 10068,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-070",
+        "split": "dev",
+        "seed": 10069,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-071",
+        "split": "dev",
+        "seed": 10070,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-072",
+        "split": "dev",
+        "seed": 10071,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-073",
+        "split": "dev",
+        "seed": 10072,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-074",
+        "split": "dev",
+        "seed": 10073,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-075",
+        "split": "dev",
+        "seed": 10074,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-076",
+        "split": "dev",
+        "seed": 10075,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-077",
+        "split": "dev",
+        "seed": 10076,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-078",
+        "split": "dev",
+        "seed": 10077,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-079",
+        "split": "dev",
+        "seed": 10078,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-080",
+        "split": "dev",
+        "seed": 10079,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-081",
+        "split": "dev",
+        "seed": 10080,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-082",
+        "split": "dev",
+        "seed": 10081,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-083",
+        "split": "dev",
+        "seed": 10082,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-084",
+        "split": "dev",
+        "seed": 10083,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-085",
+        "split": "dev",
+        "seed": 10084,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-086",
+        "split": "dev",
+        "seed": 10085,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-087",
+        "split": "dev",
+        "seed": 10086,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-088",
+        "split": "dev",
+        "seed": 10087,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-089",
+        "split": "dev",
+        "seed": 10088,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-090",
+        "split": "dev",
+        "seed": 10089,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-091",
+        "split": "dev",
+        "seed": 10090,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-092",
+        "split": "dev",
+        "seed": 10091,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-093",
+        "split": "dev",
+        "seed": 10092,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-094",
+        "split": "dev",
+        "seed": 10093,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-095",
+        "split": "dev",
+        "seed": 10094,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-096",
+        "split": "dev",
+        "seed": 10095,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-097",
+        "split": "dev",
+        "seed": 10096,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-098",
+        "split": "dev",
+        "seed": 10097,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-099",
+        "split": "dev",
+        "seed": 10098,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-100",
+        "split": "dev",
+        "seed": 10099,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-101",
+        "split": "dev",
+        "seed": 10100,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-102",
+        "split": "dev",
+        "seed": 10101,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-103",
+        "split": "dev",
+        "seed": 10102,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-104",
+        "split": "dev",
+        "seed": 10103,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-105",
+        "split": "dev",
+        "seed": 10104,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-106",
+        "split": "dev",
+        "seed": 10105,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-107",
+        "split": "dev",
+        "seed": 10106,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-108",
+        "split": "dev",
+        "seed": 10107,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-109",
+        "split": "dev",
+        "seed": 10108,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-110",
+        "split": "dev",
+        "seed": 10109,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-111",
+        "split": "dev",
+        "seed": 10110,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-112",
+        "split": "dev",
+        "seed": 10111,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-113",
+        "split": "dev",
+        "seed": 10112,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-114",
+        "split": "dev",
+        "seed": 10113,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-115",
+        "split": "dev",
+        "seed": 10114,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-116",
+        "split": "dev",
+        "seed": 10115,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "dev-elec-117",
+        "split": "dev",
+        "seed": 10116,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "dev-elec-118",
+        "split": "dev",
+        "seed": 10117,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-119",
+        "split": "dev",
+        "seed": 10118,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "dev-elec-120",
+        "split": "dev",
+        "seed": 10119,
+        "template_family": "family_csi_narrative"
+      }
+    ],
+    "val": [
+      {
+        "project_id": "val-elec-001",
+        "split": "val",
+        "seed": 20000,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "val-elec-002",
+        "split": "val",
+        "seed": 20001,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "val-elec-003",
+        "split": "val",
+        "seed": 20002,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "val-elec-004",
+        "split": "val",
+        "seed": 20003,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "val-elec-005",
+        "split": "val",
+        "seed": 20004,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "val-elec-006",
+        "split": "val",
+        "seed": 20005,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-007",
+        "split": "val",
+        "seed": 20006,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "val-elec-008",
+        "split": "val",
+        "seed": 20007,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "val-elec-009",
+        "split": "val",
+        "seed": 20008,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "val-elec-010",
+        "split": "val",
+        "seed": 20009,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "val-elec-011",
+        "split": "val",
+        "seed": 20010,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-012",
+        "split": "val",
+        "seed": 20011,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "val-elec-013",
+        "split": "val",
+        "seed": 20012,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "val-elec-014",
+        "split": "val",
+        "seed": 20013,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-015",
+        "split": "val",
+        "seed": 20014,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-016",
+        "split": "val",
+        "seed": 20015,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "val-elec-017",
+        "split": "val",
+        "seed": 20016,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-018",
+        "split": "val",
+        "seed": 20017,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-019",
+        "split": "val",
+        "seed": 20018,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-020",
+        "split": "val",
+        "seed": 20019,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "val-elec-021",
+        "split": "val",
+        "seed": 20020,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "val-elec-022",
+        "split": "val",
+        "seed": 20021,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "val-elec-023",
+        "split": "val",
+        "seed": 20022,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "val-elec-024",
+        "split": "val",
+        "seed": 20023,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "val-elec-025",
+        "split": "val",
+        "seed": 20024,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-026",
+        "split": "val",
+        "seed": 20025,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "val-elec-027",
+        "split": "val",
+        "seed": 20026,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-028",
+        "split": "val",
+        "seed": 20027,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-029",
+        "split": "val",
+        "seed": 20028,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "val-elec-030",
+        "split": "val",
+        "seed": 20029,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "val-elec-031",
+        "split": "val",
+        "seed": 20030,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-032",
+        "split": "val",
+        "seed": 20031,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-033",
+        "split": "val",
+        "seed": 20032,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-034",
+        "split": "val",
+        "seed": 20033,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-035",
+        "split": "val",
+        "seed": 20034,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "val-elec-036",
+        "split": "val",
+        "seed": 20035,
+        "template_family": "family_engineer_memo"
+      },
+      {
+        "project_id": "val-elec-037",
+        "split": "val",
+        "seed": 20036,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "val-elec-038",
+        "split": "val",
+        "seed": 20037,
+        "template_family": "family_ufgs_tabular"
+      },
+      {
+        "project_id": "val-elec-039",
+        "split": "val",
+        "seed": 20038,
+        "template_family": "family_csi_narrative"
+      },
+      {
+        "project_id": "val-elec-040",
+        "split": "val",
+        "seed": 20039,
+        "template_family": "family_csi_narrative"
+      }
+    ],
+    "test_a": [
+      {
+        "project_id": "testa-elec-001",
+        "split": "test_a",
+        "seed": 30000,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-002",
+        "split": "test_a",
+        "seed": 30001,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-003",
+        "split": "test_a",
+        "seed": 30002,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-004",
+        "split": "test_a",
+        "seed": 30003,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-005",
+        "split": "test_a",
+        "seed": 30004,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-006",
+        "split": "test_a",
+        "seed": 30005,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-007",
+        "split": "test_a",
+        "seed": 30006,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-008",
+        "split": "test_a",
+        "seed": 30007,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-009",
+        "split": "test_a",
+        "seed": 30008,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-010",
+        "split": "test_a",
+        "seed": 30009,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-011",
+        "split": "test_a",
+        "seed": 30010,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-012",
+        "split": "test_a",
+        "seed": 30011,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-013",
+        "split": "test_a",
+        "seed": 30012,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-014",
+        "split": "test_a",
+        "seed": 30013,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-015",
+        "split": "test_a",
+        "seed": 30014,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-016",
+        "split": "test_a",
+        "seed": 30015,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-017",
+        "split": "test_a",
+        "seed": 30016,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-018",
+        "split": "test_a",
+        "seed": 30017,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-019",
+        "split": "test_a",
+        "seed": 30018,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-020",
+        "split": "test_a",
+        "seed": 30019,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-021",
+        "split": "test_a",
+        "seed": 30020,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-022",
+        "split": "test_a",
+        "seed": 30021,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-023",
+        "split": "test_a",
+        "seed": 30022,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-024",
+        "split": "test_a",
+        "seed": 30023,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-025",
+        "split": "test_a",
+        "seed": 30024,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-026",
+        "split": "test_a",
+        "seed": 30025,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-027",
+        "split": "test_a",
+        "seed": 30026,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-028",
+        "split": "test_a",
+        "seed": 30027,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-029",
+        "split": "test_a",
+        "seed": 30028,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-030",
+        "split": "test_a",
+        "seed": 30029,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-031",
+        "split": "test_a",
+        "seed": 30030,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-032",
+        "split": "test_a",
+        "seed": 30031,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-033",
+        "split": "test_a",
+        "seed": 30032,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-034",
+        "split": "test_a",
+        "seed": 30033,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-035",
+        "split": "test_a",
+        "seed": 30034,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-036",
+        "split": "test_a",
+        "seed": 30035,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-037",
+        "split": "test_a",
+        "seed": 30036,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-038",
+        "split": "test_a",
+        "seed": 30037,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-039",
+        "split": "test_a",
+        "seed": 30038,
+        "template_family": "family_heldout_modular"
+      },
+      {
+        "project_id": "testa-elec-040",
+        "split": "test_a",
+        "seed": 30039,
+        "template_family": "family_heldout_modular"
+      }
+    ],
+    "test_b": [
+      {
+        "project_id": "testb-mep-001",
+        "split": "test_b",
+        "seed": 40000,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-002",
+        "split": "test_b",
+        "seed": 40001,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-003",
+        "split": "test_b",
+        "seed": 40002,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-004",
+        "split": "test_b",
+        "seed": 40003,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-005",
+        "split": "test_b",
+        "seed": 40004,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-006",
+        "split": "test_b",
+        "seed": 40005,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-007",
+        "split": "test_b",
+        "seed": 40006,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-008",
+        "split": "test_b",
+        "seed": 40007,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-009",
+        "split": "test_b",
+        "seed": 40008,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-010",
+        "split": "test_b",
+        "seed": 40009,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-011",
+        "split": "test_b",
+        "seed": 40010,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-012",
+        "split": "test_b",
+        "seed": 40011,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-013",
+        "split": "test_b",
+        "seed": 40012,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-014",
+        "split": "test_b",
+        "seed": 40013,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-015",
+        "split": "test_b",
+        "seed": 40014,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-016",
+        "split": "test_b",
+        "seed": 40015,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-017",
+        "split": "test_b",
+        "seed": 40016,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-018",
+        "split": "test_b",
+        "seed": 40017,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-019",
+        "split": "test_b",
+        "seed": 40018,
+        "template_family": "family_mep_generalization"
+      },
+      {
+        "project_id": "testb-mep-020",
+        "split": "test_b",
+        "seed": 40019,
+        "template_family": "family_mep_generalization"
+      }
+    ],
+    "scale": [
+      {
+        "project_id": "scale-520-dc",
+        "split": "scale",
+        "seed": 90001,
+        "template_family": "family_ufgs_tabular"
+      }
+    ]
+  }
+}

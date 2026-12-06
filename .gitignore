@@ -12,3 +12,13 @@ node_modules/
 frontend/dist/
 .env
 *.db
+datasets/dev/
+datasets/val/
+datasets/test_a/
+datasets/test_b/
+datasets/scale/
+benchmarks/ground_truth/dev/
+benchmarks/ground_truth/val/
+benchmarks/ground_truth/test_a/
+benchmarks/ground_truth/test_b/
+benchmarks/ground_truth/scale/

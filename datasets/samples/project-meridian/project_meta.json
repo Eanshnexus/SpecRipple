@@ -1,0 +1,186 @@
+{
+  "project_id": "project-meridian",
+  "project_name": "Project Meridian \u2014 Data Centre Expansion",
+  "synthetic": true,
+  "generator_seed": 20261206,
+  "budget_cap_cents": 35000000,
+  "daily_delay_cost_cents": 3500000,
+  "available_crew_units": 10,
+  "baseline_completion_day": 112,
+  "equipment_catalog": [
+    {
+      "equipment_id": "EQ-001",
+      "name": "Main LV Switchgear Lineup A",
+      "category": "switchgear",
+      "manufacturer": "ApexGrid Electrical Mfg (Synthetic)",
+      "model_number": "MOD-206-01",
+      "is_substitution_candidate": false
+    },
+    {
+      "equipment_id": "EQ-002",
+      "name": "Data Hall B LV Switchgear",
+      "category": "switchgear",
+      "manufacturer": "Helios Busway Corp (Synthetic)",
+      "model_number": "MOD-206-02",
+      "is_substitution_candidate": false
+    },
+    {
+      "equipment_id": "EQ-003",
+      "name": "Mechanical Plant Switchgear",
+      "category": "switchgear",
+      "manufacturer": "Meridian Switchgear Co (Synthetic)",
+      "model_number": "MOD-206-03",
+      "is_substitution_candidate": false
+    },
+    {
+      "equipment_id": "EQ-004",
+      "name": "Tie & Feeder Breakers Pack",
+      "category": "circuit_breakers",
+      "manufacturer": "Northstar Thermal & Power (Synthetic)",
+      "model_number": "MOD-206-04",
+      "is_substitution_candidate": false
+    },
+    {
+      "equipment_id": "EQ-005",
+      "name": "UPS Input Switchgear Lineup E",
+      "category": "switchgear",
+      "manufacturer": "ApexGrid Electrical Mfg (Synthetic)",
+      "model_number": "MOD-206-05",
+      "is_substitution_candidate": false
+    },
+    {
+      "equipment_id": "EQ-SUB-900",
+      "name": "Certified 65kA Modular Switchgear Alt",
+      "category": "switchgear",
+      "manufacturer": "Northstar Thermal & Power (Synthetic)",
+      "model_number": "ALT-406-65K",
+      "is_substitution_candidate": true
+    }
+  ],
+  "documents": [
+    {
+      "document_id": "project-meridian-spec-rev1",
+      "document_type": "spec_original",
+      "filename": "spec_rev1.pdf",
+      "filepath": "documents/spec_rev1.pdf",
+      "document_version": "1.0",
+      "document_hash": "819e62eb1d6c1c317ed9665e375b20a2644e9bb8c7cb9b30543c76130573cf1b",
+      "effective_date": "2026-09-01",
+      "precedence_rank": 1,
+      "scope": [
+        "all"
+      ],
+      "synthetic": true,
+      "generator_seed": 20261206,
+      "page_count": 1
+    },
+    {
+      "document_id": "project-meridian-spec-rev2",
+      "document_type": "spec_revised",
+      "filename": "spec_rev2.pdf",
+      "filepath": "documents/spec_rev2.pdf",
+      "document_version": "2.0",
+      "document_hash": "4a8aa9c06578d4de3b977f662035f130b939d35ff42d356362222a20a5bebc82",
+      "effective_date": "2026-11-15",
+      "precedence_rank": 2,
+      "scope": [
+        "all"
+      ],
+      "synthetic": true,
+      "generator_seed": 20261206,
+      "page_count": 1
+    },
+    {
+      "document_id": "project-meridian-addendum-01",
+      "document_type": "addendum",
+      "filename": "addendum_01.pdf",
+      "filepath": "documents/addendum_01.pdf",
+      "document_version": "ADD-01",
+      "document_hash": "6d718b3c49d98156c32e11486d6e6d8d9a0df5e24ef6c5df2569ac44eb838a6d",
+      "effective_date": "2026-11-22",
+      "precedence_rank": 3,
+      "scope": [
+        "switchgear"
+      ],
+      "synthetic": true,
+      "generator_seed": 20261206,
+      "page_count": 1
+    },
+    {
+      "document_id": "project-meridian-datasheets",
+      "document_type": "datasheet",
+      "filename": "datasheets.pdf",
+      "filepath": "documents/datasheets.pdf",
+      "document_version": "1.0",
+      "document_hash": "29c9a091eb8fe21fbbf5109d2cbf523c33ccc50f0f74d5b1e07303770ae1d860",
+      "effective_date": "2026-10-10",
+      "precedence_rank": 1,
+      "scope": [
+        "all"
+      ],
+      "synthetic": true,
+      "generator_seed": 20261206,
+      "page_count": 1
+    },
+    {
+      "document_id": "project-meridian-po",
+      "document_type": "purchase_order",
+      "filename": "purchase_orders.csv",
+      "filepath": "documents/purchase_orders.csv",
+      "document_version": "1.0",
+      "document_hash": "7a4a8d9392cc6d3335ec0a2371977a83c03e740cea3289f6559fe8903134b087",
+      "synthetic": true,
+      "generator_seed": 20261206
+    },
+    {
+      "document_id": "project-meridian-submittals",
+      "document_type": "submittal_register",
+      "filename": "submittal_register.csv",
+      "filepath": "documents/submittal_register.csv",
+      "document_version": "1.0",
+      "document_hash": "6cc0968d2a5b95756c41a05f1904e62e9b2e056751116bf0002a1873fbc36fb9",
+      "synthetic": true,
+      "generator_seed": 20261206
+    },
+    {
+      "document_id": "project-meridian-inventory",
+      "document_type": "inventory",
+      "filename": "inventory.csv",
+      "filepath": "documents/inventory.csv",
+      "document_version": "1.0",
+      "document_hash": "cd6a60b0b9abf33028b40be719a68548203012d2fc89281dec400e38b5f07311",
+      "synthetic": true,
+      "generator_seed": 20261206
+    },
+    {
+      "document_id": "project-meridian-schedule",
+      "document_type": "schedule",
+      "filename": "schedule.csv",
+      "filepath": "documents/schedule.csv",
+      "document_version": "1.0",
+      "document_hash": "1e8f497fc4cd9474233d5427e760e85e62e831db220fadf3252dbed3c2bea8d6",
+      "synthetic": true,
+      "generator_seed": 20261206
+    },
+    {
+      "document_id": "project-meridian-recovery",
+      "document_type": "recovery_catalog",
+      "filename": "recovery_catalog.csv",
+      "filepath": "documents/recovery_catalog.csv",
+      "document_version": "1.0",
+      "document_hash": "dedc0bc8c2dbc47b073e553e4acf7a93632676baf56507f6ccd6166a9e13f99e",
+      "synthetic": true,
+      "generator_seed": 20261206
+    },
+    {
+      "document_id": "project-meridian-precedence",
+      "document_type": "precedence_rules",
+      "filename": "precedence_rules.json",
+      "filepath": "documents/precedence_rules.json",
+      "document_version": "1.0",
+      "document_hash": "f3a045c0dd853f7d8485a308e64f67b37b2a71867e13e3689d188c0ff0ba58b2",
+      "synthetic": true,
+      "generator_seed": 20261206
+    }
+  ]
+}

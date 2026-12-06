@@ -81,8 +81,14 @@ def read_canonical_csv_rows(path: Path) -> tuple[list[str], dict[str, dict[str, 
             clean_row = {str(k): str(v or "") for k, v in row.items()}
             rows_by_id[str(idx)] = clean_row
             id_cols = (
-                "id", "row_id", "po_id", "equipment_id",
-                "activity_id", "action_id", "inventory_id", "submittal_id",
+                "id",
+                "row_id",
+                "po_id",
+                "equipment_id",
+                "activity_id",
+                "action_id",
+                "inventory_id",
+                "submittal_id",
             )
             for id_col in id_cols:
                 if id_col in clean_row and clean_row[id_col]:
@@ -267,10 +273,7 @@ def verify_evidence_item(
         details = "Quote text not found at claimed source location."
     elif value_consistent is False:
         status = "value_inconsistent"
-        details = (
-            f"Quote verified at location, but claimed value '{expected_value}' "
-            "is inconsistent with quote."
-        )
+        details = f"Quote verified at location, but claimed value '{expected_value}' is inconsistent with quote."
     elif verbatim_ok:
         status = "verified_verbatim"
         details = "Exact verbatim quote and SHA-256 hash verified."

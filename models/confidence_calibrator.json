@@ -1,0 +1,23 @@
+{
+  "calibrator_type": "logistic_regression_platt",
+  "feature_order": [
+    "source_completeness",
+    "extraction_consistency",
+    "clause_alignment_quality",
+    "entity_linking_certainty",
+    "evidence_conflict_flag",
+    "requirement_ambiguity_flag",
+    "independent_verification_passed"
+  ],
+  "weights": [
+    -0.493673,
+    -0.017364,
+    0.156825,
+    -0.374776,
+    -2.583063,
+    0.0,
+    0.459349
+  ],
+  "bias": 1.977793,
+  "escalation_threshold": 0.72
+}

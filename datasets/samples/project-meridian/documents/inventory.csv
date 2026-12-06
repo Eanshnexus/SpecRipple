@@ -1,0 +1,2 @@
+inventory_id,equipment_id,equipment_category,quantity_available,allocated_to_po_id,location,unit_value_cents,delivery_days
+INV-01,EQ-SUB-900,switchgear,1,,Regional Staging Yard (Synthetic),9000000,5

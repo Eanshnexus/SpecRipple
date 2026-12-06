@@ -1,0 +1,120 @@
+{
+  "project_id": "project-meridian",
+  "split": "samples",
+  "seed": 20261206,
+  "template_family": "family_ufgs_tabular",
+  "expected_changes": [
+    {
+      "parameter": "nominal_voltage",
+      "change_category": "EQUIVALENT_REWRITE",
+      "material_subtype": "NONE"
+    },
+    {
+      "parameter": "continuous_current",
+      "change_category": "EQUIVALENT_REWRITE",
+      "material_subtype": "NONE"
+    },
+    {
+      "parameter": "short_circuit_current_rating",
+      "change_category": "MATERIAL",
+      "material_subtype": "TIGHTENED"
+    },
+    {
+      "parameter": "interrupting_rating",
+      "change_category": "MATERIAL",
+      "material_subtype": "TIGHTENED"
+    },
+    {
+      "parameter": "power_quality_metering",
+      "change_category": "MATERIAL",
+      "material_subtype": "INTRODUCED"
+    }
+  ],
+  "expected_evaluations": [
+    {
+      "po_id": "PO-101",
+      "equipment_id": "EQ-001",
+      "expected_overall_state": "SATISFIED",
+      "revalidation_expected": true
+    },
+    {
+      "po_id": "PO-102",
+      "equipment_id": "EQ-002",
+      "expected_overall_state": "VIOLATED",
+      "revalidation_expected": true
+    },
+    {
+      "po_id": "PO-103",
+      "equipment_id": "EQ-003",
+      "expected_overall_state": "UNRESOLVED",
+      "revalidation_expected": true
+    },
+    {
+      "po_id": "PO-104",
+      "equipment_id": "EQ-004",
+      "expected_overall_state": "SATISFIED",
+      "revalidation_expected": true
+    },
+    {
+      "po_id": "PO-105",
+      "equipment_id": "EQ-005",
+      "expected_overall_state": "UNRESOLVED",
+      "revalidation_expected": true
+    }
+  ],
+  "expected_recovery": {
+    "status": "OPTIMAL",
+    "best_total_impact_cents": 39000000,
+    "frontier": [
+      {
+        "action_ids": [
+          "OPT-EXPEDITE-FULL"
+        ],
+        "direct_cost_cents": 23000000,
+        "disruption_cost_cents": 2000000,
+        "delay_days": 4,
+        "total_impact_cents": 39000000,
+        "completion_day": 116
+      },
+      {
+        "action_ids": [
+          "OPT-SPLIT-INV-ALT"
+        ],
+        "direct_cost_cents": 16000000,
+        "disruption_cost_cents": 1500000,
+        "delay_days": 9,
+        "total_impact_cents": 49000000,
+        "completion_day": 121
+      },
+      {
+        "action_ids": [
+          "OPT-RESCHED-CREW",
+          "OPT-UPGRADE-OEM"
+        ],
+        "direct_cost_cents": 14500000,
+        "disruption_cost_cents": 1800000,
+        "delay_days": 14,
+        "total_impact_cents": 65300000,
+        "completion_day": 126
+      },
+      {
+        "action_ids": [
+          "OPT-UPGRADE-OEM"
+        ],
+        "direct_cost_cents": 14500000,
+        "disruption_cost_cents": 0,
+        "delay_days": 18,
+        "total_impact_cents": 77500000,
+        "completion_day": 130
+      }
+    ]
+  },
+  "withheld_params_by_equipment": {
+    "EQ-003": [
+      "short_circuit_current_rating"
+    ],
+    "EQ-005": [
+      "short_circuit_current_rating"
+    ]
+  }
+}

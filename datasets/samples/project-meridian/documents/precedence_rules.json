@@ -1,0 +1,19 @@
+{
+  "precedence_rules": [
+    {
+      "rule_id": "PREC-ADD-01",
+      "higher_authority": "addendum",
+      "lower_authority": "spec_revised",
+      "scope": "switchgear",
+      "description": "Engineering Addenda supersede Revised Base Specification within stated equipment scope."
+    }
+  ],
+  "compound_constraints": [
+    {
+      "group_id": "CMP-SCCR-BREAKER",
+      "trigger_parameter": "short_circuit_current_rating",
+      "coupled_parameter": "interrupting_rating",
+      "rule": "When switchgear SCCR >= 65 kA, feeder/main breakers must maintain interrupting rating >= 65 kA."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+activity_id,name,activity_type,duration_days,predecessors,linked_po_id,linked_equipment_id,is_milestone
+ACT-DELIV-102,Deliver Critical Switchgear (PO-102),DELIVERY,55,,PO-102,EQ-002,False
+ACT-INST-102,Install & Terminate Hall B Switchgear,INSTALLATION,32,ACT-DELIV-102,PO-102,EQ-002,False
+ACT-DELIV-104,Deliver Feeder Breakers (PO-104),DELIVERY,48,,PO-104,EQ-004,False
+ACT-INST-104,Install Feeder Breakers (Float Available),INSTALLATION,14,ACT-DELIV-104,PO-104,EQ-004,False
+ACT-COMM-102,Integrated Commissioning & Energization,COMMISSIONING,25,ACT-INST-102;ACT-INST-104,,,True

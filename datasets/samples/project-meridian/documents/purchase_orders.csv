@@ -1,0 +1,6 @@
+po_id,po_number,supplier,equipment_id,equipment_category,quantity,unit_cost_cents,total_cost_cents,committed_delivery_day,status,amendment_allowed
+PO-101,PO-2026-1001,ApexGrid Electrical Mfg (Synthetic),EQ-001,switchgear,1,8500000,8500000,48,IN_MANUFACTURING,True
+PO-102,PO-2026-1002,Helios Busway Corp (Synthetic),EQ-002,switchgear,2,8500000,17000000,55,IN_MANUFACTURING,True
+PO-103,PO-2026-1003,Meridian Switchgear Co (Synthetic),EQ-003,switchgear,1,8500000,8500000,56,IN_MANUFACTURING,True
+PO-104,PO-2026-1004,Northstar Thermal & Power (Synthetic),EQ-004,circuit_breakers,1,8500000,8500000,60,IN_MANUFACTURING,True
+PO-105,PO-2026-1005,ApexGrid Electrical Mfg (Synthetic),EQ-005,switchgear,1,8500000,8500000,64,IN_MANUFACTURING,True
