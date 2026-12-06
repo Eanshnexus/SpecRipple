@@ -31,17 +31,16 @@ const COLUMN_BY_TYPE: Record<string, number> = {
 function statusStyle(status: string): { border: string; bg: string; badge: string } {
   switch (status) {
     case "VIOLATED":
-      return { border: "#b5473d", bg: "#fbeeed", badge: "#b5473d" };
-    case "UNRESOLVED":
-      return { border: "#a87827", bg: "#fcf6e8", badge: "#a87827" };
-    case "SATISFIED":
-      return { border: "#28745b", bg: "#ebf5f1", badge: "#28745b" };
-    case "REVALIDATION":
-      return { border: "#34566a", bg: "#eaf0f4", badge: "#34566a" };
     case "DELAYED":
-      return { border: "#b5473d", bg: "#fbeeed", badge: "#b5473d" };
+      return { border: "#B4473E", bg: "#FAECEA", badge: "#B4473E" };
+    case "UNRESOLVED":
+      return { border: "#B68A32", bg: "#FAF3E4", badge: "#9C7321" };
+    case "SATISFIED":
+      return { border: "#34765C", bg: "#ECF4EF", badge: "#34765C" };
+    case "REVALIDATION":
+      return { border: "#29443C", bg: "#EAEFF0", badge: "#29443C" };
     default:
-      return { border: "#9aa5ad", bg: "#ffffff", badge: "#5e6a73" };
+      return { border: "#B0A99D", bg: "#FCFBF8", badge: "#5A635F" };
   }
 }
 
@@ -163,16 +162,20 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
       byCol[col].push(n);
     }
 
-    const colSpacing = viewMode === "focused" ? 280 : 255;
-    const rowSpacing = viewMode === "focused" ? 128 : 106;
-    const nodeW = viewMode === "focused" ? 240 : 210;
+    const colSpacing = viewMode === "focused" ? 315 : 285;
+    const rowSpacing = viewMode === "focused" ? 132 : 108;
+    const nodeW = viewMode === "focused" ? 225 : 205;
+
+    const colNums = Object.keys(byCol).map(Number);
+    const minCol = colNums.length > 0 ? Math.min(...colNums) : 0;
 
     const nodes: Node[] = [];
     Object.entries(byCol).forEach(([colStr, list]) => {
-      const col = Number(colStr);
+      const col = Number(colStr) - minCol;
       list.forEach((n, rowIdx) => {
         const st = statusStyle(n.status);
         const isSel = selectedNodeId === n.node_id;
+        const isSpec = n.node_type === "SPECIFICATION";
         nodes.push({
           id: n.node_id,
           position: { x: col * colSpacing, y: rowIdx * rowSpacing },
@@ -183,17 +186,26 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
                   style={{
                     fontSize: 10,
                     fontWeight: 700,
-                    color: st.badge,
+                    color: isSpec ? "#B87543" : st.badge,
                     fontFamily: "var(--font-mono)",
                     display: "flex",
                     justifyContent: "space-between",
                     gap: 6,
+                    letterSpacing: "0.03em",
                   }}
                 >
-                  <span>{n.node_type}</span>
+                  <span>{n.node_type.replace(/_/g, " ")}</span>
                   <span>{n.status}</span>
                 </div>
-                <div style={{ fontSize: 12.2, fontWeight: 600, color: "#182832", marginTop: 4, lineHeight: 1.3 }}>
+                <div
+                  style={{
+                    fontSize: 12.8,
+                    fontWeight: 600,
+                    color: "#182724",
+                    marginTop: 5,
+                    lineHeight: 1.32,
+                  }}
+                >
                   {n.label}
                 </div>
               </div>
@@ -201,11 +213,13 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
           },
           style: {
             width: nodeW,
-            border: `${isSel ? 2.5 : 1.5}px solid ${st.border}`,
-            background: st.bg,
-            borderRadius: 4,
-            padding: "9px 11px",
-            boxShadow: isSel ? "0 0 0 3px rgba(52, 86, 106, 0.25)" : "0 1px 3px rgba(24,40,50,0.06)",
+            border: `${isSel ? 2.5 : 1.5}px solid ${isSel ? "#B87543" : isSpec ? "#B87543" : st.border}`,
+            background: isSpec ? "#FCFBF8" : st.bg,
+            borderRadius: 2,
+            padding: "10px 12px",
+            boxShadow: isSel
+              ? "0 0 0 3px rgba(184, 117, 67, 0.26)"
+              : "0 1px 2px rgba(24, 39, 36, 0.06)",
           },
         });
       });
@@ -215,19 +229,33 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
       .filter((e) => keptSet.has(e.source) && keptSet.has(e.target))
       .map((e: GraphEdgeData) => {
         const st = statusStyle(e.status);
-        const highlight = selectedNodeId && (e.source === selectedNodeId || e.target === selectedNodeId);
+        const highlight = Boolean(selectedNodeId && (e.source === selectedNodeId || e.target === selectedNodeId));
+        const edgeColor = highlight ? "#B87543" : st.border;
         return {
           id: e.edge_id,
           source: e.source,
           target: e.target,
-          label: e.edge_type.replace(/_/g, " "),
-          labelStyle: { fontSize: 9.5, fill: "#4a5964", fontFamily: "var(--font-mono)" },
+          type: "smoothstep",
+          label: e.edge_type
+            .replace(/^REQUIREMENT_/, "")
+            .replace(/^PURCHASE_ORDER_/, "")
+            .replace(/^EQUIPMENT_/, "")
+            .replace(/^ACTIVITY_/, "")
+            .replace(/_/g, " "),
+          labelStyle: {
+            fontSize: 9.5,
+            fill: highlight ? "#182724" : "#343C39",
+            fontWeight: highlight ? 700 : 500,
+            fontFamily: "var(--font-mono)",
+          },
+          labelBgStyle: { fill: "#FCFBF8", fillOpacity: 0.92 },
+          labelBgPadding: [4, 2],
           animated: e.status === "VIOLATED",
           style: {
-            stroke: highlight ? "#182832" : st.border,
-            strokeWidth: highlight ? 2.5 : e.status === "VIOLATED" ? 2 : 1.3,
+            stroke: edgeColor,
+            strokeWidth: highlight ? 2.5 : e.status === "VIOLATED" ? 2 : 1.4,
           },
-          markerEnd: { type: MarkerType.ArrowClosed, color: highlight ? "#182832" : st.border },
+          markerEnd: { type: MarkerType.ArrowClosed, color: edgeColor },
         };
       });
 
@@ -256,11 +284,12 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
   };
 
   return (
-    <div className="panel">
-      <div className="panel-header">
+    <>
+      <div className="editorial-header">
         <div>
-          <h2 className="panel-title">Procurement Dependency Ripple Graph</h2>
-          <div style={{ fontSize: 12, color: "var(--ink-secondary)" }}>{pathSummary}</div>
+          <div className="editorial-eyebrow">Causal Propagation Topology</div>
+          <h2 className="editorial-title">Procurement Dependency Ripple Graph</h2>
+          <p className="editorial-sub">{pathSummary}</p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <button
@@ -329,31 +358,74 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: 14, marginBottom: 10, fontSize: 11.5, flexWrap: "wrap" }}>
-        <span>
-          <span className="badge badge-red">VIOLATED</span> Confirmed failure
-        </span>
-        <span>
-          <span className="badge badge-green">SATISFIED</span> Verified compliant (preserved)
-        </span>
-        <span>
-          <span className="badge badge-amber">UNRESOLVED</span> Missing/conflicting evidence
-        </span>
-        <span>
-          <span className="badge badge-blue">REVALIDATION</span> Admin submittal review
-        </span>
-        <span>
-          <span className="badge badge-neutral">UNAFFECTED</span> No change impact
-        </span>
-      </div>
+      <div className="panel" style={{ padding: "12px 16px 16px" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 16,
+            marginBottom: 12,
+            paddingBottom: 10,
+            borderBottom: "1px solid var(--hairline)",
+            flexWrap: "wrap",
+          }}
+        >
+          <div style={{ display: "flex", gap: 18, fontSize: 12, flexWrap: "wrap" }}>
+            <span className="status-inline">
+              <span className="status-dot" style={{ background: "#B4473E" }} />
+              VIOLATED — Confirmed breach
+            </span>
+            <span className="status-inline">
+              <span className="status-dot" style={{ background: "#34765C" }} />
+              SATISFIED — Preserved
+            </span>
+            <span className="status-inline">
+              <span className="status-dot" style={{ background: "#B68A32" }} />
+              UNRESOLVED — Missing evidence
+            </span>
+            <span className="status-inline">
+              <span className="status-dot" style={{ background: "#29443C" }} />
+              REVALIDATION — Admin review
+            </span>
+            <span className="status-inline">
+              <span className="status-dot" style={{ background: "#8F8A80" }} />
+              UNAFFECTED — Isolated
+            </span>
+          </div>
+          <div style={{ fontSize: 11.5, color: "var(--ink-muted)" }}>
+            Click any node to highlight causal edges &amp; inspect source evidence
+          </div>
+        </div>
 
-      <div style={{ height: 530, border: "1px solid var(--border-hairline)", borderRadius: 4, background: "#faf9f6" }}>
-        <ReactFlow nodes={rfNodes} edges={rfEdges} onNodeClick={handleNodeClick} fitView>
-          <Background gap={18} color="#e2e0d8" />
-          <Controls />
-          <MiniMap nodeStrokeWidth={2} />
-        </ReactFlow>
+        <div
+          style={{
+            height: "clamp(430px, calc(100vh - 290px), 560px)",
+            border: "1px solid var(--hairline)",
+            borderRadius: 2,
+            background: "#FCFBF8",
+          }}
+        >
+          <ReactFlow
+            key={`${viewMode}-${activeFocusId}-${statusFilter}`}
+            nodes={rfNodes}
+            edges={rfEdges}
+            onNodeClick={handleNodeClick}
+            fitView
+            fitViewOptions={{ padding: 0.14 }}
+            minZoom={0.25}
+            maxZoom={1.5}
+          >
+            <Background gap={20} color="#DFD9CE" />
+            <Controls />
+            <MiniMap
+              nodeStrokeWidth={2}
+              maskColor="rgba(24, 39, 36, 0.08)"
+              style={{ border: "1px solid #DED8CD", background: "#F3F0E9" }}
+            />
+          </ReactFlow>
+        </div>
       </div>
-    </div>
+    </>
   );
 };

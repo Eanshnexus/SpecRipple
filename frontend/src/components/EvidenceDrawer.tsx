@@ -52,20 +52,30 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
     <div className="evidence-drawer" role="dialog" aria-label="Evidence Drawer">
       <div
         style={{
-          padding: "14px 16px",
-          borderBottom: "1px solid var(--border-hairline)",
+          padding: "16px 18px",
+          borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          background: "var(--ink-primary)",
-          color: "#fff",
+          background: "var(--deep-ink)",
+          color: "#FCFBF8",
         }}
       >
         <div>
-          <div style={{ fontSize: 11, color: "#9bb0bc", textTransform: "uppercase" }}>Source Evidence Inspector</div>
-          <div style={{ fontWeight: 700, fontSize: 13.5 }}>{title}</div>
+          <div
+            style={{
+              fontSize: 10.5,
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              color: "#D39262",
+              textTransform: "uppercase",
+            }}
+          >
+            Source Evidence Inspector
+          </div>
+          <div style={{ fontWeight: 700, fontSize: 14, marginTop: 2 }}>{title}</div>
         </div>
-        <button className="btn" onClick={onClose} style={{ height: 28, padding: "0 10px" }}>
+        <button className="btn" onClick={onClose} style={{ height: 28, padding: "0 11px" }}>
           Close
         </button>
       </div>

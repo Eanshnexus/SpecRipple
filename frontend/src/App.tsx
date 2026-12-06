@@ -51,35 +51,37 @@ type TabId =
   | "benchmarks"
   | "upload";
 
-const NAV_GROUPS: Array<{
+interface NavGroup {
   group: string;
   items: Array<{ id: TabId; label: string; icon: React.ReactNode }>;
-}> = [
+}
+
+const NAV_GROUPS: NavGroup[] = [
   {
-    group: "Project Assessment",
+    group: "Assessment",
     items: [
       { id: "overview", label: "Project Overview", icon: <Layers size={15} /> },
       { id: "revisions", label: "Revision Intelligence", icon: <GitCompareArrows size={15} /> },
+      { id: "ripple", label: "Ripple Graph", icon: <Network size={15} /> },
     ],
   },
   {
     group: "Recovery & Controls",
     items: [
-      { id: "ripple", label: "Ripple Graph", icon: <Network size={15} /> },
       { id: "recovery", label: "Recovery Intelligence", icon: <CheckCircle2 size={15} /> },
       { id: "schedule", label: "Schedule Intelligence", icon: <CalendarClock size={15} /> },
       { id: "simulator", label: "Counterfactual Sim", icon: <Sliders size={15} /> },
     ],
   },
   {
-    group: "Evidence & Review",
+    group: "Assurance & Evidence",
     items: [
       { id: "vault", label: "Evidence Vault", icon: <FileCheck2 size={15} /> },
       { id: "review", label: "Human Review & RFIs", icon: <ShieldAlert size={15} /> },
     ],
   },
   {
-    group: "Platform & Evaluation",
+    group: "Platform",
     items: [
       { id: "console", label: "Agent & MCP Console", icon: <Activity size={15} /> },
       { id: "benchmarks", label: "Benchmark Lab", icon: <BarChart3 size={15} /> },
@@ -87,6 +89,39 @@ const NAV_GROUPS: Array<{
     ],
   },
 ];
+
+function SpecRippleLogo() {
+  return (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 28 28"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path d="M14 3.5L24.5 9L14 14.5L3.5 9L14 3.5Z" stroke="#D39262" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M24.5 14L14 19.5L3.5 14" stroke="#B87543" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M24.5 19L14 24.5L3.5 19" stroke="#8C552C" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="14" cy="9" r="1.5" fill="#B87543" />
+    </svg>
+  );
+}
+
+function formatUsdShort(cents: number): string {
+  const dollars = cents / 100;
+  if (Math.abs(dollars) >= 1000) {
+    const k = dollars / 1000;
+    return `$${Number.isInteger(k) ? k : k.toFixed(1)}k`;
+  }
+  return `$${dollars.toLocaleString()}`;
+}
+
+function statusDotColor(state: string): string {
+  if (state === "SATISFIED") return "var(--status-green)";
+  if (state === "VIOLATED") return "var(--status-red)";
+  return "var(--status-amber)";
+}
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
@@ -130,7 +165,7 @@ export function App() {
   };
 
   useEffect(() => {
-    fetchHealth().then(setHealth).catch(() => {});
+    fetchHealth().then(setHealth).catch(() => { });
     fetchProjects()
       .then((list) => {
         setProjects(list);
@@ -148,17 +183,28 @@ export function App() {
   const recovery = job?.recovery_result ?? null;
 
   const recPlan = recovery?.pareto_frontier.find((p) => p.is_recommended) ?? recovery?.pareto_frontier[0];
+  const effectiveSelectedReqId =
+    selectedReqId ??
+    delta?.changes.find((c) => c.change_category === "MATERIAL")?.revised_requirement?.requirement_id ??
+    delta?.changes[0]?.revised_requirement?.requirement_id ??
+    null;
+  const selectedChange = delta?.changes.find(
+    (c) => (c.revised_requirement?.requirement_id ?? c.original_requirement?.requirement_id ?? null) === effectiveSelectedReqId
+  );
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
         <div className="sidebar-brand">
-          <h1>SpecRipple</h1>
-          <p>Procurement Change Intelligence</p>
+          <div className="brand-lockup">
+            <SpecRippleLogo />
+            <h1>SpecRipple</h1>
+          </div>
+          <p>Procurement Intelligence</p>
         </div>
         <nav className="nav-list" aria-label="Primary Navigation">
           {NAV_GROUPS.map((grp) => (
-            <div key={grp.group}>
+            <React.Fragment key={grp.group}>
               <div className="nav-group-label">{grp.group}</div>
               {grp.items.map((t) => (
                 <button
@@ -170,26 +216,30 @@ export function App() {
                   <span>{t.label}</span>
                 </button>
               ))}
-            </div>
+            </React.Fragment>
           ))}
         </nav>
         <div className="sidebar-footer">
           <div>Mode: {health?.offline_mode ? "Offline Deterministic + NLP" : "Hybrid"}</div>
-          <div className="mono" style={{ marginTop: 3 }}>ECMR v0.3 · 9 MCP Tools</div>
+          <div className="mono" style={{ marginTop: 3, color: "#a9b5b0" }}>
+            ECMR Engine · MCP Ready
+          </div>
         </div>
       </aside>
 
       <div className="main-area">
         <header className="topbar">
           <div className="topbar-left">
-            <label style={{ fontSize: 12, fontWeight: 700, color: "var(--ink-secondary)" }}>
-              Project:
+            <div className="topbar-breadcrumb">
+              <span>Projects</span>
+              <span>/</span>
               <select
+                aria-label="Active Project"
                 className="select-input"
-                style={{ marginLeft: 8 }}
                 value={selectedId}
                 onChange={(e) => {
                   setSelectedId(e.target.value);
+                  setSelectedReqId(null);
                   loadProjectAndAnalyze(e.target.value);
                 }}
               >
@@ -199,12 +249,15 @@ export function App() {
                   </option>
                 ))}
               </select>
-            </label>
-            {bundle && (
-              <span className={`badge ${bundle.synthetic ? "badge-blue" : "badge-green"}`}>
-                {bundle.synthetic ? "SYNTHETIC DEMO PROJECT" : "USER UPLOADED PROJECT"}
-              </span>
-            )}
+              {bundle && (
+                <>
+                  <span>/</span>
+                  <span className="mono" style={{ color: "var(--deep-ink)", fontWeight: 600 }}>
+                    {bundle.project_id}
+                  </span>
+                </>
+              )}
+            </div>
           </div>
           <div className="topbar-right">
             {bundle && (
@@ -244,84 +297,103 @@ export function App() {
 
           {activeTab === "overview" && bundle && job && delta && impact && recovery && (
             <>
-              <div className="panel">
-                <div className="panel-header">
-                  <div>
-                    <h2 className="panel-title">{bundle.project_name}</h2>
-                    <div style={{ fontSize: 12, color: "var(--ink-secondary)" }}>
-                      Project ID: <span className="mono">{bundle.project_id}</span> · Baseline Completion:{" "}
-                      <span className="mono">Day {bundle.baseline_completion_day}</span> · Budget Cap:{" "}
-                      <span className="mono">${(bundle.budget_cap_cents / 100).toLocaleString()}</span>
-                    </div>
+              <div className="editorial-header">
+                <div style={{ flex: "1 1 420px", minWidth: 0 }}>
+                  <div className="editorial-eyebrow">
+                    CHANGE ASSESSMENT · {bundle.project_id} · {bundle.synthetic ? "SYNTHETIC SCENARIO" : "USER UPLOADED PROJECT"}
                   </div>
-                  <span className="badge badge-green">Job: {job.status}</span>
+                  <h2 className="editorial-title">{bundle.project_name}</h2>
+                  <p className="editorial-sub">
+                    {delta.summary.material ?? 0} material engineering revision(s) across {impact.evaluations.length} active
+                    procurement commitment(s). Baseline completion Day{" "}
+                    <span className="mono">{bundle.baseline_completion_day}</span> · Budget cap{" "}
+                    <span className="mono">${(bundle.budget_cap_cents / 100).toLocaleString()}</span>.
+                  </p>
                 </div>
-
-                <div className="kpi-grid">
-                  <div className="kpi-card">
-                    <div className="kpi-label">Material Revisions</div>
-                    <div className="kpi-value">{delta.summary.material ?? 0}</div>
-                    <div className="kpi-sub">
-                      +{delta.summary.equivalent_rewrite ?? 0} equiv. rewrites filtered
-                    </div>
-                  </div>
-                  <div className="kpi-card">
-                    <div className="kpi-label">Violated Commitments</div>
-                    <div className="kpi-value" style={{ color: "var(--status-red)" }}>
-                      {impact.summary.violated_commitments ?? 0}
-                    </div>
-                    <div className="kpi-sub">Requires verified recovery</div>
-                  </div>
-                  <div className="kpi-card">
-                    <div className="kpi-label">Safely Satisfied</div>
-                    <div className="kpi-value" style={{ color: "var(--status-green)" }}>
-                      {impact.summary.satisfied_commitments ?? 0}
-                    </div>
-                    <div className="kpi-sub">Preserved via selective propagation</div>
-                  </div>
-                  <div className="kpi-card">
-                    <div className="kpi-label">Unresolved / RFIs</div>
-                    <div className="kpi-value" style={{ color: "var(--status-amber)" }}>
-                      {impact.summary.unresolved_commitments ?? 0}
-                    </div>
-                    <div className="kpi-sub">{impact.rfi_drafts.length} targeted RFI(s) drafted</div>
-                  </div>
-                  <div className="kpi-card">
-                    <div className="kpi-label">Recommended Recovery</div>
-                    <div className="kpi-value">
-                      {recPlan
-                        ? `$${((recPlan.direct_cost_cents + recPlan.disruption_cost_cents) / 100).toLocaleString()}`
-                        : recovery.status}
-                    </div>
-                    <div className="kpi-sub">
-                      {recPlan ? `+${recPlan.delay_days}d delay · ${recovery.pareto_frontier.length} Pareto plans` : "Check constraints"}
-                    </div>
-                  </div>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexShrink: 0 }}>
+                  <button className="btn" onClick={() => setActiveTab("ripple")}>
+                    Inspect Ripple Graph
+                  </button>
+                  <button className="btn btn-copper" onClick={() => setActiveTab("recovery")}>
+                    View Recovery Plan
+                  </button>
                 </div>
+              </div>
 
-                <div
-                  className={`callout-banner ${recovery.partial_recovery ? "callout-hypothetical" : ""}`}
-                  style={{ marginTop: 12 }}
-                >
-                  <strong>Operational Assessment Summary:</strong>{" "}
-                  {impact.summary.violated_commitments ?? 0} purchase order(s) require corrective action;{" "}
-                  {impact.summary.unresolved_commitments ?? 0} require additional supplier evidence (
-                  {impact.rfi_drafts.length} RFI(s) drafted);{" "}
-                  {impact.summary.satisfied_commitments ?? 0} verified compliant ({delta.summary.material ?? 0} material{" "}
-                  revision(s), {delta.summary.equivalent_rewrite ?? 0} equivalent unit rewrite(s) filtered).{" "}
+              <div className="decision-briefing">
+                <div className="decision-kicker">
+                  {(impact.summary.violated_commitments ?? 0) > 0 || (impact.summary.unresolved_commitments ?? 0) > 0
+                    ? "DECISION REQUIRED"
+                    : "PROCUREMENT ALIGNED"}
+                </div>
+                <div className="decision-headline">
+                  {(impact.summary.violated_commitments ?? 0) > 0
+                    ? `${impact.summary.violated_commitments} procurement order(s) require corrective action.`
+                    : "No violated procurement orders detected under active evidence."}
+                </div>
+                <div className="decision-detail">
+                  <strong>Operational Assessment Summary:</strong> Detected{" "}
+                  <strong>{delta.summary.material ?? 0}</strong> material change(s) and filtered{" "}
+                  <strong>{delta.summary.equivalent_rewrite ?? 0}</strong> equivalent rewrite(s).{" "}
+                  <strong>{impact.summary.satisfied_commitments ?? 0}</strong> commitment(s) are safely preserved,{" "}
+                  <strong>{impact.summary.violated_commitments ?? 0}</strong> violated commitment(s) require corrective
+                  action, and <strong>{impact.summary.unresolved_commitments ?? 0}</strong> commitment(s) remain{" "}
+                  <span className="mono">UNRESOLVED</span> pending {impact.rfi_drafts.length} targeted RFI(s).{" "}
                   {recovery.partial_recovery
-                    ? "Recovery plans resolve confirmed failures only; readiness stays CONDITIONAL / PARTIAL until open RFIs close."
-                    : "All affected purchase orders have resolved evidence."}
+                    ? "Recovery readiness is CONDITIONAL / PARTIAL until open RFIs are resolved."
+                    : ""}
+                </div>
+              </div>
+
+              <div className="metric-strip">
+                <div className="metric-cell">
+                  <div className="metric-label">Preserved</div>
+                  <div className="metric-value" style={{ color: "var(--status-green)" }}>
+                    {String(impact.summary.satisfied_commitments ?? 0).padStart(2, "0")}
+                  </div>
+                  <div className="metric-sub">Verified compliant</div>
+                </div>
+                <div className="metric-cell">
+                  <div className="metric-label">Violated</div>
+                  <div className="metric-value" style={{ color: "var(--status-red)" }}>
+                    {String(impact.summary.violated_commitments ?? 0).padStart(2, "0")}
+                  </div>
+                  <div className="metric-sub">Requires PO amendment</div>
+                </div>
+                <div className="metric-cell">
+                  <div className="metric-label">Unresolved</div>
+                  <div className="metric-value" style={{ color: "var(--status-amber)" }}>
+                    {String(impact.summary.unresolved_commitments ?? 0).padStart(2, "0")}
+                  </div>
+                  <div className="metric-sub">{impact.rfi_drafts.length} targeted RFI(s)</div>
+                </div>
+                <div className="metric-cell">
+                  <div className="metric-label">Recovery Cost</div>
+                  <div className="metric-value">
+                    {recPlan
+                      ? formatUsdShort(recPlan.direct_cost_cents + recPlan.disruption_cost_cents)
+                      : recovery.status}
+                  </div>
+                  <div className="metric-sub">
+                    {recPlan ? `+${recPlan.delay_days}d delay · ${recovery.pareto_frontier.length} Pareto plans` : "Check constraints"}
+                  </div>
+                </div>
+                <div className="metric-cell">
+                  <div className="metric-label">Material Revisions</div>
+                  <div className="metric-value" style={{ color: "var(--copper)" }}>
+                    {String(delta.summary.material ?? 0).padStart(2, "0")}
+                  </div>
+                  <div className="metric-sub">+{delta.summary.equivalent_rewrite ?? 0} equiv. rewrites filtered</div>
                 </div>
               </div>
 
               <div className="panel">
                 <div className="panel-header">
                   <div>
-                    <h2 className="panel-title">Commitment Compliance Matrix (3-State Selective Propagation)</h2>
-                    <div style={{ fontSize: 11.5, color: "var(--ink-secondary)" }}>
+                    <h3 className="panel-title">Commitment Compliance Matrix (3-State Selective Propagation)</h3>
+                    <div style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 2 }}>
                       Confidence estimates decision correctness from source completeness, alignment &amp; SHA-256
-                      verification. High confidence in <span className="mono">UNRESOLVED</span> indicates certainty that
+                      verification. High confidence in <span className="mono">UNRESOLVED</span> reflects certainty that
                       evidence is missing—not compliance.
                     </div>
                   </div>
@@ -329,11 +401,11 @@ export function App() {
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th>PO / Equipment</th>
+                      <th>Order / Equipment</th>
                       <th>Requirement</th>
                       <th>Observed vs. Required</th>
-                      <th>Compliance</th>
-                      <th>Operational State</th>
+                      <th>Status</th>
+                      <th>Next Action</th>
                       <th>Confidence</th>
                       <th>Evidence</th>
                     </tr>
@@ -342,31 +414,64 @@ export function App() {
                     {impact.evaluations.map((ev) => (
                       <tr key={ev.eval_id}>
                         <td>
-                          <div className="mono" style={{ fontWeight: 700 }}>{ev.po_id}</div>
-                          <div style={{ fontSize: 11.5, color: "var(--ink-secondary)" }}>{ev.equipment_id}</div>
+                          <div className="mono" style={{ fontWeight: 700, color: "var(--deep-ink)" }}>
+                            {ev.po_id}
+                          </div>
+                          <div style={{ fontSize: 12, color: "var(--ink-muted)" }}>{ev.equipment_id}</div>
                         </td>
                         <td className="mono">{ev.requirement_id}</td>
                         <td className="mono">
-                          {ev.observed_value !== null ? `${ev.observed_value} ${ev.observed_unit ?? ""}` : "MISSING"} /{" "}
+                          {ev.observed_value !== null ? `${ev.observed_value} ${ev.observed_unit ?? ""}` : "MISSING"}{" "}
+                          <span style={{ color: "var(--ink-muted)" }}>/</span>{" "}
                           {String(ev.required_value ?? "")} {ev.required_unit ?? ""}
                         </td>
                         <td>
-                          <span
-                            className={`badge ${
-                              ev.compliance_state === "SATISFIED"
-                                ? "badge-green"
-                                : ev.compliance_state === "VIOLATED"
-                                  ? "badge-red"
-                                  : "badge-amber"
-                            }`}
-                          >
-                            {ev.compliance_state}
+                          <span className="status-inline">
+                            <span
+                              className="status-dot"
+                              style={{ backgroundColor: statusDotColor(ev.compliance_state) }}
+                            />
+                            <span>{ev.compliance_state}</span>
                           </span>
                         </td>
                         <td>
-                          {ev.procurement_amendment_required && <span className="badge badge-red">AMEND PO</span>}{" "}
-                          {ev.revalidation_required && <span className="badge badge-blue">REVALIDATE (ADMIN)</span>}{" "}
-                          {ev.finding.escalate && <span className="badge badge-amber">RFI NEEDED</span>}
+                          {(() => {
+                            const actions: React.ReactNode[] = [];
+                            if (ev.procurement_amendment_required) {
+                              actions.push(
+                                <span key="amend" style={{ color: "var(--status-red)", fontWeight: 600, fontSize: 12 }}>
+                                  Amend PO
+                                </span>
+                              );
+                            }
+                            if (ev.revalidation_required) {
+                              actions.push(
+                                <span key="reval" style={{ color: "var(--forest-slate)", fontWeight: 600, fontSize: 12 }}>
+                                  Revalidate (Admin)
+                                </span>
+                              );
+                            }
+                            if (ev.finding.escalate) {
+                              actions.push(
+                                <span key="rfi" style={{ color: "var(--status-amber)", fontWeight: 600, fontSize: 12 }}>
+                                  Request evidence
+                                </span>
+                              );
+                            }
+                            if (actions.length === 0) {
+                              return <span style={{ color: "var(--ink-muted)", fontSize: 12 }}>Preserve</span>;
+                            }
+                            return (
+                              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                                {actions.map((act, idx) => (
+                                  <React.Fragment key={idx}>
+                                    {idx > 0 && <span style={{ color: "var(--ink-muted)" }}>·</span>}
+                                    {act}
+                                  </React.Fragment>
+                                ))}
+                              </div>
+                            );
+                          })()}
                         </td>
                         <td className="mono">
                           {ev.finding.confidence !== null ? `${(ev.finding.confidence * 100).toFixed(0)}%` : "—"} (
@@ -375,7 +480,7 @@ export function App() {
                         <td>
                           <button
                             className="btn"
-                            style={{ height: 24, fontSize: 11 }}
+                            style={{ height: 26, fontSize: 11.5, padding: "0 10px" }}
                             onClick={() =>
                               setDrawer({
                                 title: `${ev.po_id} · ${ev.equipment_id}`,
@@ -396,15 +501,18 @@ export function App() {
           )}
 
           {activeTab === "revisions" && delta && impact && (
-            <div className="panel">
-              <div className="panel-header">
+            <>
+              <div className="editorial-header">
                 <div>
-                  <h2 className="panel-title">Revision Intelligence — Side-by-Side Clause Alignment</h2>
-                  <div style={{ fontSize: 12, color: "var(--ink-secondary)" }}>
-                    {delta.precedence_notes.join(" ") || "Select a requirement row to highlight linked procurement commitments."}
-                  </div>
+                  <div className="editorial-eyebrow">Semantic Clause Comparison</div>
+                  <h2 className="editorial-title">Revision Intelligence — Side-by-Side Clause Alignment</h2>
+                  <p className="editorial-sub">
+                    {delta.precedence_notes.join(" ") ||
+                      "Select any revision row to trace affected procurement commitments and source wording."}
+                  </p>
                 </div>
                 <select
+                  aria-label="Filter Change Categories"
                   className="select-input"
                   value={revFilter}
                   onChange={(e) => setRevFilter(e.target.value)}
@@ -417,112 +525,138 @@ export function App() {
                 </select>
               </div>
 
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Parameter & Semantics</th>
-                    <th>Category</th>
-                    <th>Original Requirement</th>
-                    <th>Revised / Effective</th>
-                    <th>Explanation</th>
-                    <th>Source</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {delta.changes
-                    .filter((c) => revFilter === "ALL" || c.change_category === revFilter)
-                    .map((c) => {
-                      const reqId = c.revised_requirement?.requirement_id ?? c.original_requirement?.requirement_id ?? null;
-                      return (
-                        <tr
-                          key={c.change_id}
-                          style={{
-                            cursor: "pointer",
-                            background: selectedReqId === reqId ? "#eaf0f4" : undefined,
-                          }}
-                          onClick={() => setSelectedReqId(reqId)}
-                        >
-                          <td>
-                            <div style={{ fontWeight: 700 }}>{c.parameter}</div>
-                            <div className="mono" style={{ fontSize: 11, color: "var(--ink-muted)" }}>
-                              {c.rating_semantic}
-                              {c.compound_group_id ? ` · ${c.compound_group_id}` : ""}
-                            </div>
-                          </td>
-                          <td>
-                            <span
-                              className={`badge ${
-                                c.change_category === "MATERIAL"
+              <div className="panel">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Parameter &amp; Semantics</th>
+                      <th>Category</th>
+                      <th>Original Requirement</th>
+                      <th>Revised / Effective</th>
+                      <th>Explanation</th>
+                      <th>Source</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {delta.changes
+                      .filter((c) => revFilter === "ALL" || c.change_category === revFilter)
+                      .map((c) => {
+                        const reqId =
+                          c.revised_requirement?.requirement_id ?? c.original_requirement?.requirement_id ?? null;
+                        const isSelected = effectiveSelectedReqId === reqId;
+                        const isChanged =
+                          c.change_category === "MATERIAL" || c.change_category === "AMBIGUOUS";
+                        return (
+                          <tr
+                            key={c.change_id}
+                            className={isSelected ? "row-selected" : undefined}
+                            style={{ cursor: "pointer" }}
+                            onClick={() => setSelectedReqId(reqId)}
+                          >
+                            <td>
+                              <div style={{ fontWeight: 700, color: "var(--deep-ink)" }}>{c.parameter}</div>
+                              <div className="mono" style={{ fontSize: 11, color: "var(--ink-muted)" }}>
+                                {c.rating_semantic}
+                                {c.compound_group_id ? ` · ${c.compound_group_id}` : ""}
+                              </div>
+                            </td>
+                            <td>
+                              <span
+                                className={`badge ${c.change_category === "MATERIAL"
                                   ? "badge-red"
                                   : c.change_category === "AMBIGUOUS"
                                     ? "badge-amber"
                                     : "badge-green"
-                              }`}
+                                  }`}
+                              >
+                                {c.change_category}
+                                {c.material_subtype !== "NONE" ? ` (${c.material_subtype})` : ""}
+                              </span>
+                              {c.precedence_applied && (
+                                <div className="mono" style={{ fontSize: 10.5, marginTop: 4, color: "var(--copper)" }}>
+                                  Rule: {c.precedence_applied}
+                                </div>
+                              )}
+                            </td>
+                            <td className="mono">
+                              {c.original_requirement
+                                ? `${c.original_requirement.clause_number}: ${c.original_requirement.operator} ${c.original_requirement.value} ${c.original_requirement.unit ?? ""}`
+                                : "—"}
+                            </td>
+                            <td
+                              className="mono"
+                              style={isChanged ? { color: "#8a5126", fontWeight: 700 } : undefined}
                             >
-                              {c.change_category}
-                              {c.material_subtype !== "NONE" ? ` (${c.material_subtype})` : ""}
-                            </span>
-                            {c.precedence_applied && (
-                              <div className="mono" style={{ fontSize: 10.5, marginTop: 3 }}>
-                                Rule: {c.precedence_applied}
-                              </div>
-                            )}
-                          </td>
-                          <td className="mono tabular">
-                            {c.original_requirement
-                              ? `${c.original_requirement.clause_number}: ${c.original_requirement.operator} ${c.original_requirement.value} ${c.original_requirement.unit ?? ""}`
-                              : "—"}
-                          </td>
-                          <td className="mono tabular" style={{ fontWeight: c.change_category === "MATERIAL" ? 700 : 400 }}>
-                            {c.revised_requirement
-                              ? `${c.revised_requirement.clause_number}: ${c.revised_requirement.operator} ${c.revised_requirement.value} ${c.revised_requirement.unit ?? ""}`
-                              : "—"}
-                          </td>
-                          <td>{c.explanation}</td>
-                          <td>
-                            <button
-                              className="btn"
-                              style={{ height: 24, fontSize: 11 }}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setDrawer({ title: c.parameter, evidence: c.evidence });
-                              }}
-                            >
-                              Quotes ({c.evidence.length})
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                </tbody>
-              </table>
+                              {c.revised_requirement
+                                ? `${c.revised_requirement.clause_number}: ${c.revised_requirement.operator} ${c.revised_requirement.value} ${c.revised_requirement.unit ?? ""}`
+                                : "—"}
+                            </td>
+                            <td style={{ color: "var(--graphite)" }}>{c.explanation}</td>
+                            <td>
+                              <button
+                                className="btn"
+                                style={{ height: 26, fontSize: 11.5, padding: "0 10px" }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDrawer({ title: c.parameter, evidence: c.evidence });
+                                }}
+                              >
+                                Quotes ({c.evidence.length})
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </table>
 
-              {selectedReqId && (
-                <div style={{ marginTop: 14 }}>
-                  <div style={{ fontWeight: 700, marginBottom: 6 }}>
-                    Linked Procurement Commitments for <span className="mono">{selectedReqId}</span>:
+                {effectiveSelectedReqId && (
+                  <div
+                    style={{
+                      marginTop: 16,
+                      paddingTop: 14,
+                      borderTop: "1px solid var(--hairline)",
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
+                      gap: 16,
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: 12.5, marginBottom: 8 }}>
+                        Linked Procurement Commitments for <span className="mono">{effectiveSelectedReqId}</span>
+                      </div>
+                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                        {impact.evaluations
+                          .filter((ev) => ev.requirement_id === effectiveSelectedReqId)
+                          .map((ev) => (
+                            <span
+                              key={ev.eval_id}
+                              className={`badge ${ev.compliance_state === "SATISFIED"
+                                ? "badge-green"
+                                : ev.compliance_state === "VIOLATED"
+                                  ? "badge-red"
+                                  : "badge-amber"
+                                }`}
+                            >
+                              {ev.po_id} ({ev.equipment_id}): {ev.compliance_state}
+                            </span>
+                          ))}
+                      </div>
+                    </div>
+                    {selectedChange && selectedChange.evidence.length > 0 && (
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 12.5, marginBottom: 6 }}>
+                          Active Clause Verbatim Excerpt
+                        </div>
+                        <div className="quote-box">
+                          “{selectedChange.evidence[selectedChange.evidence.length - 1].quote}”
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    {impact.evaluations
-                      .filter((ev) => ev.requirement_id === selectedReqId)
-                      .map((ev) => (
-                        <span
-                          key={ev.eval_id}
-                          className={`badge ${
-                            ev.compliance_state === "SATISFIED"
-                              ? "badge-green"
-                              : ev.compliance_state === "VIOLATED"
-                                ? "badge-red"
-                                : "badge-amber"
-                          }`}
-                        >
-                          {ev.po_id} ({ev.equipment_id}): {ev.compliance_state}
-                        </span>
-                      ))}
-                  </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            </>
           )}
 
           {activeTab === "ripple" && impact && (
