@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { ArrowRight, CheckCircle2, AlertTriangle, HelpCircle, Layers, ShieldCheck, Target } from "lucide-react";
 
 interface LandingPageProps {
@@ -24,30 +24,48 @@ export function SpecRippleMark({ size = 28 }: { size?: number }) {
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onLaunchWorkspace }) => {
-  const scrollToSection = (id: string) => {
+  const [activeNav, setActiveNav] = useState<"methodology" | "evaluation" | null>(null);
+
+  const scrollToSection = (id: string, key: "methodology" | "evaluation" | null = null) => {
+    setActiveNav(key);
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   return (
-    <div className="landing-page">
+    <div className="landing-page" id="landing-top">
       {/* Horizontal Navigation Bar */}
       <header className="landing-nav">
         <div className="landing-nav-inner">
-          <div className="landing-brand">
+          <button
+            type="button"
+            className="landing-brand landing-brand-btn"
+            onClick={() => {
+              setActiveNav(null);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            title="Scroll to top"
+          >
             <SpecRippleMark size={28} />
             <span className="landing-wordmark">SpecRipple</span>
             <span className="landing-brand-divider" aria-hidden="true" />
             <span className="landing-brand-tag">PROCUREMENT CHANGE INTELLIGENCE</span>
-          </div>
+          </button>
           <nav className="landing-links" aria-label="Landing Navigation">
-            <button type="button" className="landing-link-btn" onClick={() => scrollToSection("landing-product")}>
-              Product
-            </button>
-            <button type="button" className="landing-link-btn" onClick={() => scrollToSection("landing-methodology")}>
+            <button
+              type="button"
+              className={`landing-link-btn ${activeNav === "methodology" ? "active" : ""}`}
+              onClick={() => scrollToSection("landing-methodology", "methodology")}
+            >
               Methodology
             </button>
-            <button type="button" className="landing-link-btn" onClick={() => scrollToSection("landing-evaluation")}>
+            <button
+              type="button"
+              className={`landing-link-btn ${activeNav === "evaluation" ? "active" : ""}`}
+              onClick={() => scrollToSection("landing-evaluation", "evaluation")}
+            >
               Evaluation
             </button>
             <button
@@ -108,7 +126,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLaunchWorkspace }) =
               <button
                 type="button"
                 className="btn landing-btn-ghost landing-cta-lg"
-                onClick={() => scrollToSection("landing-methodology")}
+                onClick={() => scrollToSection("landing-methodology", "methodology")}
               >
                 Explore Methodology
               </button>
@@ -168,7 +186,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLaunchWorkspace }) =
       </section>
 
       {/* Credibility Metrics Band */}
-      <section className="landing-metrics-band" id="landing-evaluation">
+      <section className="landing-metrics-band">
         <div className="landing-metrics-inner">
           <div className="landing-metric-item">
             <Target size={19} color="#B87543" />
@@ -287,13 +305,71 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLaunchWorkspace }) =
               <button type="button" className="btn" onClick={() => onLaunchWorkspace("recovery")}>
                 View Pareto Recovery
               </button>
-              <button type="button" className="btn" onClick={() => onLaunchWorkspace("benchmarks")}>
-                Audit Benchmark Lab
-              </button>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Dedicated Empirical Evaluation & Benchmark Band */}
+      <section className="landing-eval-band" id="landing-evaluation">
+        <div className="landing-eval-inner">
+          <div className="landing-method-header">
+            <div>
+              <div className="editorial-eyebrow">VERIFIED OFFLINE PERFORMANCE · SYNTHETIC BENCHMARKS</div>
+              <h2 className="landing-h2">Empirical Reliability, Optimization &amp; Scale</h2>
+              <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "var(--graphite)", maxWidth: 680 }}>
+                Measured offline at <strong>$0.00 external API inference cost</strong> across 40 untouched synthetic
+                scenarios (160 purchase orders), cross-domain MEP evaluations, 30 mixed optimization cases, and 8
+                adversarial traps.
+              </p>
+            </div>
+            <button type="button" className="btn btn-primary" onClick={() => onLaunchWorkspace("benchmarks")}>
+              Audit Benchmark Lab
+              <ArrowRight size={14} />
+            </button>
+          </div>
+
+          <div className="landing-eval-grid">
+            <div className="landing-eval-card">
+              <div className="landing-eval-kicker">UNTOUCHED FINAL SUITE (N=40)</div>
+              <div className="landing-eval-value">98.75% Accuracy</div>
+              <div className="landing-eval-detail">
+                99.04% Material-Change F1 · 0.00% False Compliance · 100.0% Verbatim SHA-256 Evidence
+              </div>
+            </div>
+            <div className="landing-eval-card">
+              <div className="landing-eval-kicker">CP-SAT PARETO OPTIMIZER (N=30 + N=25)</div>
+              <div className="landing-eval-value">100% Feasible · 0% Gap</div>
+              <div className="landing-eval-detail">
+                vs. 25.0% greedy heuristic feasibility on Mixed Portfolio and 0.0% on Contention Stress
+              </div>
+            </div>
+            <div className="landing-eval-card">
+              <div className="landing-eval-kicker">ADVERSARIAL &amp; CROSS-DOMAIN (TEST B V2)</div>
+              <div className="landing-eval-value">8/8 Traps · 100% Acc</div>
+              <div className="landing-eval-detail">
+                Blocks NEC 110.10 AIC-vs-SCCR conflation, 1-byte document tampering &amp; unapproved safety waivers
+              </div>
+            </div>
+            <div className="landing-eval-card">
+              <div className="landing-eval-kicker">THROUGHPUT &amp; INTEROPERABILITY</div>
+              <div className="landing-eval-value">2.54s Cold · 0.36s Warm</div>
+              <div className="landing-eval-detail">
+                520 commitments at 100% accuracy · 9 typed MCP tools verified via local Amber simulator
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="landing-footer">
+        <div className="landing-footer-inner">
+          <span>
+            <strong>SpecRipple</strong> · Evidence-Grounded Procurement Change Intelligence · Track 03: Vertical Agents
+          </span>
+          <span>Team Hack_Nexus · Vellore Institute of Technology, Vellore</span>
+        </div>
+      </footer>
     </div>
   );
 };

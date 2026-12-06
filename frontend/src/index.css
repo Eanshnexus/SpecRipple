@@ -584,6 +584,18 @@ a {
   gap: 11px;
 }
 
+.landing-brand-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.landing-link-btn.active {
+  color: #d39262;
+  border-bottom: 2px solid #b87543;
+}
+
 .landing-wordmark {
   font-family: var(--font-editorial);
   font-size: 20px;
@@ -934,13 +946,85 @@ a {
 
 .landing-method-band {
   background: var(--porcelain);
-  flex: 1;
+  border-bottom: 1px solid var(--hairline);
+  scroll-margin-top: 72px;
 }
 
 .landing-method-inner {
   max-width: 1260px;
   margin: 0 auto;
-  padding: 36px 28px 44px;
+  padding: 52px 28px 56px;
+}
+
+.landing-eval-band {
+  background: var(--limestone);
+  scroll-margin-top: 72px;
+  flex: 1;
+}
+
+.landing-eval-inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 52px 28px 56px;
+}
+
+.landing-eval-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.landing-eval-card {
+  background: var(--porcelain);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--forest-slate);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+
+.landing-eval-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--copper);
+}
+
+.landing-eval-value {
+  font-family: var(--font-editorial);
+  font-size: 24px;
+  color: var(--deep-ink);
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing-eval-detail {
+  font-size: 13px;
+  color: var(--graphite);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.landing-footer {
+  background: var(--deep-ink);
+  color: #9ba8a3;
+  border-top: 1px solid #0e1715;
+}
+
+.landing-footer-inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 18px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.landing-footer strong {
+  color: #fcfbf8;
 }
 
 .landing-method-header {
@@ -1176,7 +1260,8 @@ a {
   .landing-hero-inner,
   .landing-metrics-inner,
   .landing-scenario-inner,
-  .landing-pipeline-grid {
+  .landing-pipeline-grid,
+  .landing-eval-grid {
     grid-template-columns: 1fr;
   }
   .landing-diagram {
