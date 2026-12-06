@@ -51,18 +51,41 @@ type TabId =
   | "benchmarks"
   | "upload";
 
-const TABS: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
-  { id: "overview", label: "Project Overview", icon: <Layers size={15} /> },
-  { id: "revisions", label: "Revision Intelligence", icon: <GitCompareArrows size={15} /> },
-  { id: "ripple", label: "Ripple Graph", icon: <Network size={15} /> },
-  { id: "recovery", label: "Recovery Intelligence", icon: <CheckCircle2 size={15} /> },
-  { id: "schedule", label: "Schedule Intelligence", icon: <CalendarClock size={15} /> },
-  { id: "simulator", label: "Counterfactual Sim", icon: <Sliders size={15} /> },
-  { id: "vault", label: "Evidence Vault", icon: <FileCheck2 size={15} /> },
-  { id: "review", label: "Human Review & RFIs", icon: <ShieldAlert size={15} /> },
-  { id: "console", label: "Agent & MCP Console", icon: <Activity size={15} /> },
-  { id: "benchmarks", label: "Benchmark Lab", icon: <BarChart3 size={15} /> },
-  { id: "upload", label: "Bring Your Own Docs", icon: <Upload size={15} /> },
+const NAV_GROUPS: Array<{
+  group: string;
+  items: Array<{ id: TabId; label: string; icon: React.ReactNode }>;
+}> = [
+  {
+    group: "Project Assessment",
+    items: [
+      { id: "overview", label: "Project Overview", icon: <Layers size={15} /> },
+      { id: "revisions", label: "Revision Intelligence", icon: <GitCompareArrows size={15} /> },
+    ],
+  },
+  {
+    group: "Recovery & Controls",
+    items: [
+      { id: "ripple", label: "Ripple Graph", icon: <Network size={15} /> },
+      { id: "recovery", label: "Recovery Intelligence", icon: <CheckCircle2 size={15} /> },
+      { id: "schedule", label: "Schedule Intelligence", icon: <CalendarClock size={15} /> },
+      { id: "simulator", label: "Counterfactual Sim", icon: <Sliders size={15} /> },
+    ],
+  },
+  {
+    group: "Evidence & Review",
+    items: [
+      { id: "vault", label: "Evidence Vault", icon: <FileCheck2 size={15} /> },
+      { id: "review", label: "Human Review & RFIs", icon: <ShieldAlert size={15} /> },
+    ],
+  },
+  {
+    group: "Platform & Evaluation",
+    items: [
+      { id: "console", label: "Agent & MCP Console", icon: <Activity size={15} /> },
+      { id: "benchmarks", label: "Benchmark Lab", icon: <BarChart3 size={15} /> },
+      { id: "upload", label: "Bring Your Own Docs", icon: <Upload size={15} /> },
+    ],
+  },
 ];
 
 export function App() {
@@ -134,20 +157,25 @@ export function App() {
           <p>Procurement Change Intelligence</p>
         </div>
         <nav className="nav-list" aria-label="Primary Navigation">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              className={`nav-btn ${activeTab === t.id ? "active" : ""}`}
-              onClick={() => setActiveTab(t.id)}
-            >
-              {t.icon}
-              <span>{t.label}</span>
-            </button>
+          {NAV_GROUPS.map((grp) => (
+            <div key={grp.group}>
+              <div className="nav-group-label">{grp.group}</div>
+              {grp.items.map((t) => (
+                <button
+                  key={t.id}
+                  className={`nav-btn ${activeTab === t.id ? "active" : ""}`}
+                  onClick={() => setActiveTab(t.id)}
+                >
+                  {t.icon}
+                  <span>{t.label}</span>
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="sidebar-footer">
           <div>Mode: {health?.offline_mode ? "Offline Deterministic + NLP" : "Hybrid"}</div>
-          <div className="mono" style={{ marginTop: 3 }}>ECMR v0.1 · MCP Ready</div>
+          <div className="mono" style={{ marginTop: 3 }}>ECMR v0.3 · 9 MCP Tools</div>
         </div>
       </aside>
 
@@ -275,16 +303,15 @@ export function App() {
                   className={`callout-banner ${recovery.partial_recovery ? "callout-hypothetical" : ""}`}
                   style={{ marginTop: 12 }}
                 >
-                  <strong>Operational Assessment Summary:</strong> Detected{" "}
-                  <strong>{delta.summary.material ?? 0}</strong> material change(s) and filtered{" "}
-                  <strong>{delta.summary.equivalent_rewrite ?? 0}</strong> equivalent rewrite(s).{" "}
-                  <strong>{impact.summary.satisfied_commitments ?? 0}</strong> commitment(s) are safely preserved,{" "}
-                  <strong>{impact.summary.violated_commitments ?? 0}</strong> violated commitment(s) require corrective
-                  action, and <strong>{impact.summary.unresolved_commitments ?? 0}</strong> commitment(s) remain{" "}
-                  <span className="mono">UNRESOLVED</span> pending {impact.rfi_drafts.length} targeted RFI(s).{" "}
+                  <strong>Operational Assessment Summary:</strong>{" "}
+                  {impact.summary.violated_commitments ?? 0} purchase order(s) require corrective action;{" "}
+                  {impact.summary.unresolved_commitments ?? 0} require additional supplier evidence (
+                  {impact.rfi_drafts.length} RFI(s) drafted);{" "}
+                  {impact.summary.satisfied_commitments ?? 0} verified compliant ({delta.summary.material ?? 0} material{" "}
+                  revision(s), {delta.summary.equivalent_rewrite ?? 0} equivalent unit rewrite(s) filtered).{" "}
                   {recovery.partial_recovery
-                    ? "Recovery readiness is CONDITIONAL / PARTIAL until open RFIs are resolved."
-                    : ""}
+                    ? "Recovery plans resolve confirmed failures only; readiness stays CONDITIONAL / PARTIAL until open RFIs close."
+                    : "All affected purchase orders have resolved evidence."}
                 </div>
               </div>
 
@@ -441,12 +468,12 @@ export function App() {
                               </div>
                             )}
                           </td>
-                          <td className="mono">
+                          <td className="mono tabular">
                             {c.original_requirement
                               ? `${c.original_requirement.clause_number}: ${c.original_requirement.operator} ${c.original_requirement.value} ${c.original_requirement.unit ?? ""}`
                               : "—"}
                           </td>
-                          <td className="mono">
+                          <td className="mono tabular" style={{ fontWeight: c.change_category === "MATERIAL" ? 700 : 400 }}>
                             {c.revised_requirement
                               ? `${c.revised_requirement.clause_number}: ${c.revised_requirement.operator} ${c.revised_requirement.value} ${c.revised_requirement.unit ?? ""}`
                               : "—"}

@@ -504,3 +504,231 @@ def evaluate_optimization_challenge(n_cases: int = 25) -> dict[str, Any]:
             }
         )
     return summary
+
+
+def evaluate_mixed_optimization_suite(n_cases: int = 30, base_seed: int = 75_000) -> dict[str, Any]:
+    """Mixed portfolio benchmark covering simple, moderate, contention, and infeasible instances.
+
+    Evaluates feasibility, true infeasibility detection, and optimality gap strictly on
+    feasible solutions separately from infeasibility.
+    """
+    cases: list[tuple[OptChallengeCase, bool, int | None]] = []  # (case, expect_feasible, gt_best_impact)
+    per_regime = max(1, n_cases // 5)
+
+    for idx in range(per_regime):
+        rng = random.Random(base_seed + idx)
+        # 1. Simple independent (greedy is optimal!)
+        sched_s = [
+            ScheduleActivity(
+                activity_id="DEL-A",
+                name="Deliver PO-A",
+                activity_type="DELIVERY",
+                duration_days=40,
+                linked_po_id="PO-A",
+            ),
+            ScheduleActivity(
+                activity_id="COM-S",
+                name="Commission",
+                activity_type="COMMISSIONING",
+                duration_days=20,
+                predecessors=["DEL-A"],
+                is_milestone=True,
+            ),
+        ]
+        pos_s = [
+            PurchaseOrderRecord(
+                po_id="PO-A",
+                po_number="PO-SA",
+                supplier="S1",
+                equipment_id="EQ-A",
+                equipment_category="switchgear",
+                quantity=1,
+                unit_cost_cents=5_000_000,
+                total_cost_cents=5_000_000,
+                committed_delivery_day=40,
+                status="ISSUED",
+            )
+        ]
+        cheap_c = rng.randint(4_000_000, 6_000_000)
+        opts_s = [
+            RecoveryActionOption(
+                action_id="S-CHEAP",
+                action_type="UPGRADE_EQUIPMENT",
+                title="Standard Upgrade",
+                target_po_id="PO-A",
+                affected_activity_id="DEL-A",
+                direct_cost_cents=cheap_c,
+                delivery_day_override=42,
+                resolves_requirements=["short_circuit_current_rating"],
+                mutually_exclusive_group="G1",
+                resource_units_required=1,
+            ),
+            RecoveryActionOption(
+                action_id="S-SLOW",
+                action_type="UPGRADE_EQUIPMENT",
+                title="Slow Upgrade",
+                target_po_id="PO-A",
+                affected_activity_id="DEL-A",
+                direct_cost_cents=cheap_c + 2_000_000,
+                delivery_day_override=55,
+                resolves_requirements=["short_circuit_current_rating"],
+                mutually_exclusive_group="G1",
+                resource_units_required=1,
+            ),
+        ]
+        c1 = OptChallengeCase(
+            f"MIX-SIMPLE-{idx + 1}",
+            {"PO-A": {"short_circuit_current_rating"}},
+            pos_s,
+            [],
+            sched_s,
+            opts_s,
+            30_000_000,
+            2_000_000,
+            8,
+            60,
+        )
+        bf1 = _brute_force_opt(c1)
+        cases.append((c1, True, bf1[0]))
+
+    # 2..4 Reuse 3 contention / moderate / multi-branch challenge regimes cleanly
+    challenge_slice = generate_opt_challenge_cases(n_cases=n_cases - 2 * per_regime, base_seed=base_seed + 1000)
+    for c_ch in challenge_slice:
+        bf_ch = _brute_force_opt(c_ch)
+        cases.append((c_ch, True, bf_ch[0]))
+
+    # 5. Truly infeasible instances (budget cap impossible or all options unapproved waivers)
+    for idx in range(per_regime):
+        sched_i = [
+            ScheduleActivity(
+                activity_id="DEL-I",
+                name="Deliver PO-I",
+                activity_type="DELIVERY",
+                duration_days=40,
+                linked_po_id="PO-I",
+            ),
+            ScheduleActivity(
+                activity_id="COM-I",
+                name="Commission",
+                activity_type="COMMISSIONING",
+                duration_days=20,
+                predecessors=["DEL-I"],
+                is_milestone=True,
+            ),
+        ]
+        pos_i = [
+            PurchaseOrderRecord(
+                po_id="PO-I",
+                po_number="PO-INF",
+                supplier="S1",
+                equipment_id="EQ-I",
+                equipment_category="switchgear",
+                quantity=1,
+                unit_cost_cents=5_000_000,
+                total_cost_cents=5_000_000,
+                committed_delivery_day=40,
+                status="ISSUED",
+            )
+        ]
+        opts_i = [
+            RecoveryActionOption(
+                action_id="INF-WAIV",
+                action_type="REQUEST_ENGINEERING_APPROVAL",
+                title="Unapproved Safety Waiver",
+                target_po_id="PO-I",
+                direct_cost_cents=1_000_000,
+                is_safety_critical_waiver=True,
+                requires_engineering_approval=True,
+                approval_granted=False,
+                resolves_requirements=["short_circuit_current_rating"],
+            ),
+            RecoveryActionOption(
+                action_id="INF-OVER",
+                action_type="EXPEDITE_DELIVERY",
+                title="Over-Budget Expedite",
+                target_po_id="PO-I",
+                affected_activity_id="DEL-I",
+                direct_cost_cents=40_000_000,
+                delivery_day_override=42,
+                resolves_requirements=["short_circuit_current_rating"],
+            ),
+        ]
+        c_inf = OptChallengeCase(
+            f"MIX-INF-{idx + 1}",
+            {"PO-I": {"short_circuit_current_rating"}},
+            pos_i,
+            [],
+            sched_i,
+            opts_i,
+            15_000_000,
+            2_000_000,
+            6,
+            60,
+        )
+        cases.append((c_inf, False, None))
+
+    methods = ["greedy_cheapest", "greedy_min_delay", "coordinated_heuristic", "specripple_cpsat"]
+    feas_total = sum(1 for _, exp_f, _ in cases if exp_f)
+    inf_total = len(cases) - feas_total
+    solvers_out: list[dict[str, Any]] = []
+
+    for m in methods:
+        feas_hits = 0
+        inf_correct = 0
+        gaps: list[float] = []
+        times_ms: list[float] = []
+        for case, exp_f, gt_imp in cases:
+            t0 = time.perf_counter()
+            if m == "specripple_cpsat":
+                out = optimize_recovery_frontier(
+                    violated_po_reqs=case.violated_po_reqs,
+                    purchase_orders=case.purchase_orders,
+                    inventory=case.inventory,
+                    schedule=case.schedule,
+                    recovery_options=case.options,
+                    budget_cap_cents=case.budget_cap_cents,
+                    daily_delay_cost_cents=case.daily_delay_cost_cents,
+                    available_crew_units=case.available_crew_units,
+                    baseline_completion_day=case.baseline_completion_day,
+                )
+                dt = (time.perf_counter() - t0) * 1000.0
+                times_ms.append(dt)
+                if not exp_f:
+                    if out.status == "INFEASIBLE":
+                        inf_correct += 1
+                    continue
+                if out.pareto_frontier:
+                    rec = next((p for p in out.pareto_frontier if p.is_recommended), out.pareto_frontier[0])
+                    chosen = [o for o in case.options if o.action_id in set(rec.selected_action_ids)]
+                    ok, _, _, i_val = _check_plan_valid(chosen, case)
+                else:
+                    ok, i_val = False, 0
+            else:
+                ok, _, _, i_val = _run_greedy_mode(case, m)
+                dt = (time.perf_counter() - t0) * 1000.0
+                times_ms.append(dt)
+                if not exp_f:
+                    if not ok:
+                        inf_correct += 1
+                    continue
+
+            if ok and gt_imp is not None:
+                feas_hits += 1
+                gaps.append(max(0.0, (i_val - gt_imp) / max(1, gt_imp) * 100.0))
+
+        solvers_out.append(
+            {
+                "name": m,
+                "feasible_subset_feasibility_rate": round(feas_hits / max(1, feas_total), 4),
+                "infeasible_detection_rate": round(inf_correct / max(1, inf_total), 4),
+                "mean_opt_gap_on_feasible_pct": round(float(np.mean(gaps)), 4) if gaps else None,
+                "mean_runtime_ms": round(float(np.mean(times_ms)), 2),
+            }
+        )
+
+    return {
+        "n_cases": len(cases),
+        "n_feasible_cases": feas_total,
+        "n_infeasible_cases": inf_total,
+        "solvers": solvers_out,
+    }

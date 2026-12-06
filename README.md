@@ -1,132 +1,112 @@
 # SpecRipple — Evidence-Grounded Procurement Change Intelligence
 
 **One specification changes. Know everything it breaks.**  
-*From engineering revision to verified recovery plan.*
-
-Built for **Kaya AI Grand Challenge — Track 03: Vertical Agents (Amber sub-agents)** (Students Division).
+Built for **Kaya AI Grand Challenge — Track 03: Vertical Agents** (Students Division).
 
 ---
 
-## 1. Value Proposition
+![SpecRipple Overview Workbench](reports/screenshots/01_overview.png)
 
-Construction specifications frequently change after long-lead equipment (switchgear, transformers, UPS, chillers) has already been quoted, approved, or ordered. Conventional PDF comparison only detects that text changed. **SpecRipple** determines what a revision *operationally means*:
+---
 
-- **Preserves safe commitments:** Proves which purchase orders already satisfy the revised specification so teams avoid unnecessary change orders.
-- **Isolates real violations:** Evaluates normalized physical units (`480 V` = `0.48 kV`) and distinct electrical semantics (breaker `kAIC` ≠ 30-cycle bus withstand ≠ assembly `SCCR`).
-- **Refuses to guess:** Flags missing, conflicting, or ambiguous evidence as `UNRESOLVED`, independently verifies every citation against disk SHA-256 hashes, and drafts targeted supplier RFIs.
-- **Computes feasible recovery:** Uses OR-Tools CP-SAT over procurement rules and Critical Path Method (CPM) schedules to return an exact **Cost-vs-Delay Pareto frontier**, automatically rejecting unapproved safety-critical waivers and over-budget options.
-- **MCP-native specialists:** Exposes Delta, Impact, and Recovery Intelligence as independently callable tools via the official Python `mcp` SDK for orchestration by Kaya's **Amber** agent.
+## 1. The Procurement Problem
 
-## 2. Product Screenshots
+In data center and industrial construction, long-lead equipment such as low- and medium-voltage switchgear is engineered, quoted, submittals-approved, and ordered months before designs stabilize. When engineers issue specification revisions or addenda—such as increasing switchgear short-circuit current rating (`SCCR`) from `50 kA` to `65 kA`—conventional PDF text diffs only report changed lines. They do not determine which purchase orders remain compliant, which violate updated requirements, which lack verified datasheet evidence, or how recovery actions affect the Critical Path Method (CPM) schedule.
 
-| Project Overview & 3-State Compliance | Interactive Ripple Graph |
-|---|---|
-| ![Project Overview](reports/screenshots/01_overview.png) | ![Ripple Graph](reports/screenshots/03_ripple_graph.png) |
+## 2. What SpecRipple Does
 
-| Recovery Cost-vs-Delay Pareto Frontier | CPM Schedule Comparison |
-|---|---|
-| ![Recovery Pareto](reports/screenshots/04_recovery_pareto.png) | ![Schedule Gantt](reports/screenshots/05_schedule_gantt.png) |
+SpecRipple transforms engineering specification revisions into evidence-backed commitment evaluations, constraint-verified recovery plans, and exportable **Procurement Change Decision Certificates** (PDF and JSON):
 
-## 3. Core Methodology: ECMR
+- **Selective preservation:** Filters equivalent unit rewrites (`480 V` == `0.48 kV`) and proves which commitments already satisfy the revised specification to prevent unnecessary change orders.
+- **Technical rating isolation:** Enforces domain semantics separating breaker interrupting rating (`kAIC`), 30-cycle short-time withstand, operating voltage, and assembly `SCCR` under NEC 110.10.
+- **Evidence verification & safe abstention:** Verifies every quotation against an immutable SHA-256 byte-hashed `DocumentSnapshot`, separates administrative submittal revalidation (`REVALIDATE (ADMIN)`) from missing evidence (`UNRESOLVED`), and drafts targeted supplier RFIs.
+- **Joint procurement + CPM optimization:** Computes exact non-dominated Cost-vs-Delay Pareto plans via OR-Tools CP-SAT while rejecting unapproved safety-critical waivers, over-budget options, and unavailable suppliers.
 
-SpecRipple implements the **Evidence-Constrained Minimal Repair (ECMR)** workflow:
-1. **Meaningful Change Identification (`agents/delta.py`):** Extracts clauses with canonical spans, aligns reordered clauses via word/char n-gram TF-IDF + parameter guards, normalizes units via Pint, applies documented precedence rules, and classifies `MATERIAL`, `EQUIVALENT_REWRITE`, `EDITORIAL`, and `AMBIGUOUS`.
-2. **Evidence-Linked Dependency Graph (`ingestion/loader.py`, `agents/impact.py`):** Connects `Specification → Requirement → Equipment → Purchase Order → Submittal Approval / Inventory → Delivery → Installation → Milestone`.
-3. **Selective, Evidence-Gated Impact (`compliance/evaluator.py`, `evidence_check.py`):** Enforces 3-state compliance (`SATISFIED`, `VIOLATED`, `UNRESOLVED`), verifies verbatim/normalized citations independently on disk, distinguishes float-absorbed revalidation from critical-path risk, and drafts RFIs.
-4. **Constraint-Verified Recovery (`optimization/solver.py`):** Filters unapproved safety-critical waivers, unavailable suppliers, and over-budget options with documented justifications.
-5. **Multi-Objective Pareto Optimization (`agents/recovery.py`):** Runs an epsilon-constraint CP-SAT sweep over joint procurement + CPM constraints and powers the live **Counterfactual Simulator**.
+## 3. Three-Agent Architecture & ECMR Methodology
 
-## 4. Quickstart & Setup Instructions
+SpecRipple exposes three specialist agents sharing one pure-Python core ([`src/specripple/`](src/specripple/)) across FastAPI REST, the React workbench, and the official Python MCP server:
+
+1. **Delta Intelligence (`diff_specification`):** Segments multi-line PDF/DOCX/TXT clauses with verbatim character spans, aligns reordered sections via TF-IDF similarity with domain parameter guards, normalizes units with Pint, resolves contract precedence rules, and classifies `MATERIAL`, `EQUIVALENT_REWRITE`, `EDITORIAL`, and `AMBIGUOUS` changes.
+2. **Impact Intelligence (`assess_impact`):** Constructs an 8-layer typed dependency graph (`Specification -> Requirement -> Equipment -> Purchase Order -> Submittal / Inventory -> Delivery -> Installation -> Milestone`), evaluates deterministic 3-state compliance (`SATISFIED` / `VIOLATED` / `UNRESOLVED`), verifies citations independently against SHA-256 `DocumentSnapshot` hashes, computes schedule float, and drafts RFIs.
+3. **Recovery Intelligence (`plan_recovery` & `simulate_recovery`):** Solves procurement and Finish-to-Start CPM constraints jointly via CP-SAT epsilon-constraint sweeps, flags `CONDITIONAL_PARTIAL_RECOVERY` honestly when open RFIs remain, powers a live what-if Counterfactual Simulator, and exports PDF/JSON Decision Certificates (`export_decision_certificate`).
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`DECISIONS.md`](DECISIONS.md).
+
+## 4. Quick Start
 
 ### Prerequisites
-- Python 3.11+ (tested on Python 3.13.15)
-- Node.js 18+ & npm (only if rebuilding the React frontend)
+- **Python 3.11+** (tested on Python `3.13.15`)
+- **Node.js 18+** & `npm` (only if rebuilding the React frontend)
 
-### Windows PowerShell Setup
+### Setup & Launch (Windows PowerShell)
 
 ```powershell
-# 1. Create virtual environment & install dependencies
-python -m venv --system-site-packages .venv
-.\.venv\Scripts\python.exe -m pip install --no-deps -e .
-# Or install all dependencies cleanly:
-.\.venv\Scripts\python.exe -m pip install fastapi uvicorn pydantic pymupdf pint pulp ortools reportlab mcp ruff mypy hypothesis python-pptx playwright python-docx scikit-learn numpy pandas matplotlib pillow
+# 1. Create virtual environment and install SpecRipple + dev tools
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 
-# 2. Generate synthetic datasets (222 scenarios + Project Meridian + 520-PO scale)
-.\.venv\Scripts\python.exe scripts/generate_datasets.py
+# 2. (Optional) Build React frontend if dist/ is not built
+Set-Location frontend; npm.cmd install; npm.cmd run build; Set-Location ..
 
-# 3. Run the web application (serves built frontend + REST API)
+# 3. Start web application + REST API on ready-to-run Project Meridian sample
 .\.venv\Scripts\python.exe -m uvicorn specripple.api.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000` in your browser! *(If running frontend dev mode separately: `cd frontend && npm.cmd install && npm.cmd run dev`)*
+Open `http://127.0.0.1:8000`. **Project Meridian** (`datasets/samples/project-meridian/`) is included in the repository so the application runs immediately without generating full benchmark splits first.
 
-### Linux / macOS / Make Setup
-
-```bash
-make setup
-make test
-make demo
-make eval
-make audit
-```
-
-## 5. Running the Amber MCP Simulator & CLI Demo
+### Verification, CLI Demo & Benchmark Reproduction
 
 ```powershell
 # Run CLI demonstration on synthetic Project Meridian
 .\.venv\Scripts\python.exe scripts/run_demo.py
 
-# Run independent MCP stdio client simulating Kaya's Amber orchestrator
+# Run Amber MCP stdio simulator (discovers & chains 9 MCP tools)
 .\.venv\Scripts\python.exe scripts/amber_simulator.py project-meridian
+
+# Run static checks, hardcoding audit, and complete test suite
+.\.venv\Scripts\python.exe -m ruff check src tests scripts
+.\.venv\Scripts\python.exe -m mypy src/specripple
+.\.venv\Scripts\python.exe scripts/audit_hardcoding.py
+.\.venv\Scripts\python.exe -m pytest -v
+
+# Reconstruct synthetic dev/val/test/scale datasets and reproduce RESULTS.json
+.\.venv\Scripts\python.exe scripts/generate_datasets.py
+.\.venv\Scripts\python.exe scripts/run_evaluation.py
 ```
 
-Exposed MCP tools (`src/specripple/mcp_server.py`): `list_projects`, `ingest_project`, `diff_specification`, `assess_impact`, `plan_recovery`, `simulate_recovery`, `analyze_change`, `get_job`, `export_decision_certificate`.
+On Linux/macOS, equivalent targets (`make setup`, `make test`, `make demo`, `make eval`, `make lint`, `make audit`) are defined in [`Makefile`](Makefile).
 
-## 6. Supported Document Formats
+## 5. MCP Interoperability
 
-- **Specifications & Addenda:** `.pdf` (digital text), `.docx`, `.txt`, `.md`
-- **Datasheets:** `.pdf`, `.txt`
-- **Procurement Registers & Rules:** `.csv` (`purchase_orders.csv`, `submittal_register.csv`, `inventory.csv`, `schedule.csv`, `recovery_catalog.csv`), `.json` (`precedence_rules.json`)
+Start the stdio MCP server with `.venv/Scripts/python.exe -m specripple.mcp_server`. Exposed tools:
+`list_projects`, `ingest_project`, `diff_specification`, `assess_impact`, `plan_recovery`, `simulate_recovery`, `analyze_change`, `get_job`, `export_decision_certificate`. See [`docs/MCP.md`](docs/MCP.md).
 
-## 7. Data Generation & Synthetic Disclosure
+## 6. Benchmark Summary (`results/RESULTS.json`, v0.3.0)
 
-All projects (including **Project Meridian — Data Centre Expansion**), suppliers, equipment IDs, and dollar values in `datasets/` are **synthetic** and produced by our truth-first generator (`src/specripple/datagen/`) across isolated template families (`120 dev`, `40 val`, `40 Test A unseen templates`, `20 Test B MEP generalization`, `20 untouched Test B v2`, `15 fresh-seed`, `25 multi-PO optimization contention cases`, and `50–1,000 commitment scale curves`). Ground truth is stored strictly outside runtime inputs in `benchmarks/ground_truth/`. See [`docs/DATA.md`](docs/DATA.md) and [`SOURCES.md`](SOURCES.md).
+All measurements ran **100% offline (`$0.00` external API cost)** using deterministic parsing, TF-IDF alignment, Pint unit normalization, validation-fitted Logistic calibration, and OR-Tools CP-SAT:
 
-## 8. Measured Evaluation Results
+| Split / Benchmark | Material F1 | 3-State Acc *(CI95)* | False Compliance | Verbatim Evid. | Mean Latency |
+|---|---|---|---|---|---|
+| **Final Frozen Untouched (`n=40`, 25 Elec + 15 MEP)** | **99.04%** | **98.75%** *(95.6%–99.7%)* | **0.00%** | **100.0%** | **182.9 ms** |
+| **Test B v2 Untouched Cross-Domain (`n=20`)** | **100.0%** | **100.0%** *(95.4%–100%)* | **0.00%** | **100.0%** | **143.6 ms** |
+| **Test B Original Cross-Domain (`n=20`)** | **100.0%** | **100.0%** *(95.4%–100%)* | **0.00%** | **100.0%** | **157.3 ms** |
+| **Regression Test A (`n=40`)** | **97.87%** | **96.88%** *(92.9%–98.7%)* | **0.00%** | **100.0%** | **208.7 ms** |
 
-All figures below come directly from [`results/RESULTS.json`](results/RESULTS.json) (`scripts/run_evaluation.py`):
+- **Baselines on Test A:** `B0 — Text-Only Diff` (`42.48%` F1, compliance N/A); `B1 — Propagate Everything` (`25.0%` 3-state accuracy, `100.0%` false-alarm rate); `B2 — Rule-Only` (`83.64%` F1); `B4 — LLM-Only` (*Not run — offline default*).
+- **Confidence Calibration (Val-fitted PO-Commitment Calibrator on Test A `n=160`):** `Brier = 0.0228`, `ECE = 0.0001`.
+- **Adversarial & Optimization Suites:** `8/8` (`100%`) independent adversarial fixtures passed; `Mixed Portfolio (n=30)` CP-SAT achieved `100.0%` feasibility, `100.0%` infeasible rejection, and `0.00%` optimality gap on feasible instances (vs. `25.0%` feasible for greedy heuristics); `Contention Stress (n=25)` CP-SAT achieved `100.0%` vs. `0.0%` for greedy.
+- **Scalability (`DocumentSnapshot` Store):** `520` commitments run in `2,536.9 ms` cold / `355.2 ms` warm (`26.6 MB` heap); `1,000` commitments run in `3,906.1 ms` cold / `590.8 ms` warm (`51.1 MB` heap), both at `100.0%` 3-state accuracy.
 
-| Benchmark / Split | Change F1 | 3-State Acc | Violation F1 | False Alarm Rate | Verbatim Evid. | Mean Latency |
-|---|---|---|---|---|---|---|
-| **Test A (Unseen Templates, n=40)** | **97.87%** | **96.88%** (CI95: 92.9%–98.7%) | **100.0%** | **6.25%** | **100.0%** | **465.1 ms** |
-| **Test B Original (MEP, n=20)** | **100.0%** | **100.0%** (up from 75.0%) | **100.0%** | **0.00%** | **100.0%** | **274.8 ms** |
-| **Test B v2 Untouched (MEP, n=20)** | **100.0%** | **100.0%** (CI95: 95.4%–100%) | **100.0%** | **0.00%** | **100.0%** | **458.8 ms** |
-| **Fresh-Seed Untouched (n=15)** | **97.73%** | **96.67%** | **100.0%** | **6.67%** | **100.0%** | **1741.8 ms** |
-| **B0 — Text-Only Diff** | 42.48% | N/A | N/A | N/A | — | — |
-| **B1 — Propagate Everything** | 97.87% | 25.00% | — | 100.0% | — | — |
-| **B2 — Rule-Only (No Semantic)** | 83.64% | 96.88% | 100.0% | 6.25% | 100.0% | 318.6 ms |
+See [`docs/EVALUATION.md`](docs/EVALUATION.md), [`docs/DATA.md`](docs/DATA.md), [`SOURCES.md`](SOURCES.md), and [`reports/FINAL_AUDIT.md`](reports/FINAL_AUDIT.md).
 
-- **Confidence Calibration (Val-fitted Finding-Validity Calibrator on Test A):** Brier = `0.1748`, ECE = `0.0145`.
-- **Multi-PO Optimization Challenge Suite (`n=25` contention instances):** SpecRipple CP-SAT achieved `100.0%` feasibility (`0.0%` constraint violations, `0.00%` optimality gap vs. exact brute-force optimum), compared to `0.0%` feasibility for `greedy_cheapest` / `greedy_min_delay` and `20.0%` for `coordinated_heuristic`.
-- **Independent Adversarial Suite:** `4/4` (`100%`) passed (unit scoping, AIC vs. SCCR isolation, SHA-256 1-byte tamper invalidation, incomplete recovery infeasibility, unseen-parameter abstention).
-- **Scale Curve (`scale-520-dc` & `1,000` POs via immutable `DocumentSnapshot` store):**
-  - **520 commitments:** Reduced from `110,019 ms` (v1) to `5,245.55 ms` cold (**21x faster**) and `832.02 ms` warm (**132x faster**), `26.4 MB` peak memory, `100.0%` 3-state accuracy, `100.0%` verbatim evidence.
-  - **1,000 commitments:** `12,467.10 ms` cold / `1,784.49 ms` warm, `50.51 MB` peak memory, `100.0%` accuracy & verbatim evidence.
-- **Hardcoding Audit:** `scripts/audit_hardcoding.py` passes with `0` violations across production backend & frontend code.
+## 7. Limitations
 
-> **Decision Certificate Export:** Every assessment exports an audit-ready PDF & JSON **Procurement Change Decision Certificate** via `/api/projects/{project_id}/certificate.pdf` (and `.json`) or MCP `export_decision_certificate`.
+- **Digital documents only:** Parses digital PDF, DOCX, TXT/MD, CSV, and JSON; no raster OCR on scanned images or CAD drawings.
+- **Offline TF-IDF & rule alignment:** Default runtime does not execute an LLM; optional Gemini extraction (`SPECRIPPLE_ENABLE_LLM=true`) is disabled by default (`B4` not run).
+- **Synthetic evaluation:** Quantitative benchmarks and Project Meridian entities are synthetic; `amber_simulator.py` demonstrates local MCP stdio orchestration rather than Kaya production integration.
+- **Advisory decision support:** Does not hold Professional Engineer certification or execute commercial PO amendments autonomously. See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
-## 9. Models, Costs & Latency
+## 8. Team & License
 
-- **Default Offline Runtime:** Deterministic clause/unit parsing (`PyMuPDF` + `Pint`) + local `scikit-learn` word/char n-gram TF-IDF alignment + validation-fitted Logistic Regression confidence calibrator + OR-Tools CP-SAT solver.
-- **External API Cost:** **$0.00 / run** (runs completely offline; zero paid LLM API calls required).
-- **Optional Cloud Adapter:** `src/specripple/semantic/llm_adapter.py` (disabled by default via `SPECRIPPLE_ENABLE_LLM=false`).
-
-## 10. Limitations
-
-See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) for full details: digital PDF/DOCX/TXT/CSV only (no OCR on scanned PDFs), synthetic benchmark distributions, Finish-to-Start integer-day CPM, and local Amber MCP simulation rather than Kaya production infrastructure.
-
-## 11. Team & License
-
-- **Team Members (Students Division):** `[Team Member 1 — University/Affiliation]`, `[Team Member 2 — University/Affiliation]`
-- **License:** MIT License for original SpecRipple code ([`LICENSE`](LICENSE)). Third-party references documented in [`SOURCES.md`](SOURCES.md).
+- **Team Members (Students Division):** `[Member 1 Name — Institution]`, `[Member 2 Name — Institution]` *(2–4 student team members required)*
+- **License:** MIT License ([`LICENSE`](LICENSE)). AI coding assistance was used during autonomous software engineering; third-party domain terminology sources are documented in [`SOURCES.md`](SOURCES.md).

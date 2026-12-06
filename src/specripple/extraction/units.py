@@ -19,8 +19,12 @@ except pint.errors.RedefinitionError:
 
 _UNIT_ALIASES: dict[str, str] = {
     "v": "volt",
+    "vdc": "volt",
+    "vac": "volt",
     "kv": "kilovolt",
+    "kvrms": "kilovolt",
     "a": "ampere",
+    "amps": "ampere",
     "ka": "kiloampere",
     "kaic": "kiloampere",
     "kva": "kilovolt * ampere",

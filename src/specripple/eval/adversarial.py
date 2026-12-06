@@ -310,6 +310,339 @@ def run_independent_adversarial_suite(work_dir: Path) -> dict[str, Any]:
     pass_f4 = len(d4.changes) == 0 or all(c.change_category == "AMBIGUOUS" for c in d4.changes)
     results.append({"fixture": "adv_04_unseen_param_safe_abstention", "passed": pass_f4})
 
+    def _mk_txt_fixture(
+        name: str,
+        pid: str,
+        rev1_txt: str,
+        rev2_txt: str,
+        ds_txt: str,
+        po_rows: list[dict[str, Any]],
+        addendum_txt: str | None = None,
+        prec_rules: dict[str, Any] | None = None,
+        rec_rows: list[dict[str, Any]] | None = None,
+    ) -> Path:
+        fdir = fixtures_dir / name
+        ddir = fdir / "documents"
+        ddir.mkdir(parents=True, exist_ok=True)
+        (ddir / "spec_rev1.txt").write_text(rev1_txt, encoding="utf-8")
+        (ddir / "spec_rev2.txt").write_text(rev2_txt, encoding="utf-8")
+        (ddir / "datasheets.txt").write_text(ds_txt, encoding="utf-8")
+        _write_csv(
+            ddir / "purchase_orders.csv",
+            [
+                "po_id",
+                "po_number",
+                "supplier",
+                "equipment_id",
+                "equipment_category",
+                "quantity",
+                "unit_cost_cents",
+                "total_cost_cents",
+                "committed_delivery_day",
+                "status",
+                "amendment_allowed",
+            ],
+            po_rows,
+        )
+        docs_meta = [
+            {
+                "document_id": "d1",
+                "document_type": "spec_original",
+                "filename": "spec_rev1.txt",
+                "filepath": "documents/spec_rev1.txt",
+            },
+            {
+                "document_id": "d2",
+                "document_type": "spec_revised",
+                "filename": "spec_rev2.txt",
+                "filepath": "documents/spec_rev2.txt",
+            },
+            {
+                "document_id": "ds",
+                "document_type": "datasheet",
+                "filename": "datasheets.txt",
+                "filepath": "documents/datasheets.txt",
+            },
+            {
+                "document_id": "po",
+                "document_type": "purchase_order",
+                "filename": "purchase_orders.csv",
+                "filepath": "documents/purchase_orders.csv",
+            },
+        ]
+        if addendum_txt is not None:
+            (ddir / "addendum_01.txt").write_text(addendum_txt, encoding="utf-8")
+            docs_meta.append(
+                {
+                    "document_id": "add1",
+                    "document_type": "addendum",
+                    "filename": "addendum_01.txt",
+                    "filepath": "documents/addendum_01.txt",
+                }
+            )
+        if prec_rules is not None:
+            (ddir / "precedence_rules.json").write_text(json.dumps(prec_rules), encoding="utf-8")
+            docs_meta.append(
+                {
+                    "document_id": "prec",
+                    "document_type": "precedence_rules",
+                    "filename": "precedence_rules.json",
+                    "filepath": "documents/precedence_rules.json",
+                }
+            )
+        if rec_rows is not None:
+            _write_csv(
+                ddir / "recovery_catalog.csv",
+                [
+                    "action_id",
+                    "action_type",
+                    "title",
+                    "target_po_id",
+                    "target_equipment_id",
+                    "replacement_equipment_id",
+                    "inventory_id",
+                    "affected_activity_id",
+                    "direct_cost_cents",
+                    "disruption_cost_cents",
+                    "lead_time_days",
+                    "delivery_day_override",
+                    "requires_engineering_approval",
+                    "approval_granted",
+                    "is_safety_critical_waiver",
+                    "resolves_requirements",
+                    "satisfies_quantity",
+                    "mutually_exclusive_group",
+                    "depends_on_action_ids",
+                    "supplier_available",
+                    "resource_units_required",
+                ],
+                rec_rows,
+            )
+            docs_meta.append(
+                {
+                    "document_id": "rec",
+                    "document_type": "recovery_catalog",
+                    "filename": "recovery_catalog.csv",
+                    "filepath": "documents/recovery_catalog.csv",
+                }
+            )
+        (fdir / "project_meta.json").write_text(
+            json.dumps({"project_id": pid, "project_name": name, "synthetic": True, "documents": docs_meta}),
+            encoding="utf-8",
+        )
+        return fdir
+
+    # Fixture 5: Busbar 30-cycle withstand vs 3-cycle datasheet MUST stay UNRESOLVED
+    f5 = _mk_txt_fixture(
+        "adv_05_qualifier_30cycle_mismatch",
+        "adv-05",
+        "2.1.6 Short-Time Withstand Rating: Switchgear busbar shall verify minimum 50 kA for 30 cycles.\n",
+        "2.1.6 Short-Time Withstand Rating: Switchgear busbar shall verify minimum 65 kA for 30 cycles.\n",
+        "EQUIPMENT EQ-Q1 |\n- EQ-Q1 short_time_withstand_rating: 65 kA (duration_cycles=3, standard=IEEE C37.20.1)\n",
+        [
+            {
+                "po_id": "PO-Q1",
+                "po_number": "PO-Q1",
+                "supplier": "V1",
+                "equipment_id": "EQ-Q1",
+                "equipment_category": "switchgear",
+                "quantity": 1,
+                "unit_cost_cents": 1000,
+                "total_cost_cents": 1000,
+                "committed_delivery_day": 30,
+                "status": "ISSUED",
+                "amendment_allowed": "True",
+            }
+        ],
+    )
+    b5, fm5 = ingest_project_directory(f5)
+    i5 = run_impact_intelligence(b5, run_delta_intelligence(b5, f5), f5, fm5)
+    pass_f5 = bool(i5.evaluations) and all(ev.compliance_state == "UNRESOLVED" for ev in i5.evaluations)
+    results.append({"fixture": "adv_05_qualifier_30cycle_mismatch", "passed": pass_f5})
+
+    # Fixture 6: Multi-line wrapped clauses & negative/ceiling wording
+    f6 = _mk_txt_fixture(
+        "adv_06_multiline_wrapped_negative_ceiling",
+        "adv-06",
+        "2.1.3 Short-Circuit Current Rating (SCCR): Switchgear bus assembly must not fall below\n"
+        "50 kA verified per UL 1558.\n"
+        "2.1.2 Total Harmonic Distortion (THD): Input THD no greater than 8 %.\n",
+        "2.1.3 Short-Circuit Current Rating (SCCR): Switchgear bus assembly must not fall below\n"
+        "65 kA verified per UL 1558.\n"
+        "2.1.2 Total Harmonic Distortion (THD): Input THD no greater than 5 %.\n",
+        "EQUIPMENT EQ-M1 |\n- EQ-M1 short_circuit_current_rating: 80 kA (standard=UL 1558)\n"
+        "- EQ-M1 thd_input: 3.5 %\n"
+        "EQUIPMENT EQ-M2 |\n- EQ-M2 short_circuit_current_rating: 50 kA (standard=UL 1558)\n"
+        "- EQ-M2 thd_input: 6.2 %\n",
+        [
+            {
+                "po_id": "PO-M1",
+                "po_number": "PO-M1",
+                "supplier": "V1",
+                "equipment_id": "EQ-M1",
+                "equipment_category": "switchgear",
+                "quantity": 1,
+                "unit_cost_cents": 1000,
+                "total_cost_cents": 1000,
+                "committed_delivery_day": 30,
+                "status": "ISSUED",
+                "amendment_allowed": "True",
+            },
+            {
+                "po_id": "PO-M2",
+                "po_number": "PO-M2",
+                "supplier": "V1",
+                "equipment_id": "EQ-M2",
+                "equipment_category": "switchgear",
+                "quantity": 1,
+                "unit_cost_cents": 1000,
+                "total_cost_cents": 1000,
+                "committed_delivery_day": 30,
+                "status": "ISSUED",
+                "amendment_allowed": "True",
+            },
+        ],
+    )
+    b6, fm6 = ingest_project_directory(f6)
+    i6 = run_impact_intelligence(b6, run_delta_intelligence(b6, f6), f6, fm6)
+    po6: dict[str, list[str]] = {}
+    for ev in i6.evaluations:
+        if ev.po_id:
+            po6.setdefault(ev.po_id, []).append(ev.compliance_state)
+    ov6 = {k: _overall_po_status(v) for k, v in po6.items()}
+    pass_f6 = ov6.get("PO-M1") == "SATISFIED" and ov6.get("PO-M2") == "VIOLATED"
+    results.append({"fixture": "adv_06_multiline_wrapped_negative_ceiling", "passed": pass_f6, "observed": ov6})
+
+    # Fixture 7: Conflicting addendum vs spec_rev2 WITHOUT precedence rule -> MUST stay AMBIGUOUS / UNRESOLVED
+    f7 = _mk_txt_fixture(
+        "adv_07_conflicting_addenda_no_precedence",
+        "adv-07",
+        "2.1.3 Short-Circuit Current Rating (SCCR): Switchgear shall be not less than 50 kA.\n",
+        "2.1.3 Short-Circuit Current Rating (SCCR): Switchgear shall be not less than 65 kA.\n",
+        "EQUIPMENT EQ-C1 |\n- EQ-C1 short_circuit_current_rating: 65 kA\n",
+        [
+            {
+                "po_id": "PO-C1",
+                "po_number": "PO-C1",
+                "supplier": "V1",
+                "equipment_id": "EQ-C1",
+                "equipment_category": "switchgear",
+                "quantity": 1,
+                "unit_cost_cents": 1000,
+                "total_cost_cents": 1000,
+                "committed_delivery_day": 30,
+                "status": "ISSUED",
+                "amendment_allowed": "True",
+            }
+        ],
+        addendum_txt="ADD-2.1.3 Short-Circuit Current Rating (SCCR): Switchgear shall be not less than 80 kA.\n",
+        prec_rules={"precedence_rules": [], "compound_constraints": []},
+    )
+    b7, fm7 = ingest_project_directory(f7)
+    d7 = run_delta_intelligence(b7, f7)
+    i7 = run_impact_intelligence(b7, d7, f7, fm7)
+    pass_f7 = (
+        any(c.change_category == "AMBIGUOUS" for c in d7.changes)
+        and bool(i7.evaluations)
+        and all(ev.compliance_state == "UNRESOLVED" for ev in i7.evaluations)
+    )
+    results.append({"fixture": "adv_07_conflicting_addenda_no_precedence", "passed": pass_f7})
+
+    # Fixture 8: Partial recovery + unapproved safety waiver rejection -> CONDITIONAL_PARTIAL_RECOVERY
+    f8 = _mk_txt_fixture(
+        "adv_08_partial_recovery_waiver_rejection",
+        "adv-08",
+        "2.1.3 Short-Circuit Current Rating (SCCR): Switchgear shall be not less than 50 kA.\n",
+        "2.1.3 Short-Circuit Current Rating (SCCR): Switchgear shall be not less than 65 kA.\n",
+        "EQUIPMENT EQ-P1 |\n- EQ-P1 short_circuit_current_rating: 50 kA\n"
+        "EQUIPMENT EQ-P2 |\n- EQ-P2 interrupting_rating: 65 kA\n",
+        [
+            {
+                "po_id": "PO-P1",
+                "po_number": "PO-P1",
+                "supplier": "V1",
+                "equipment_id": "EQ-P1",
+                "equipment_category": "switchgear",
+                "quantity": 1,
+                "unit_cost_cents": 1000000,
+                "total_cost_cents": 1000000,
+                "committed_delivery_day": 40,
+                "status": "ISSUED",
+                "amendment_allowed": "True",
+            },
+            {
+                "po_id": "PO-P2",
+                "po_number": "PO-P2",
+                "supplier": "V2",
+                "equipment_id": "EQ-P2",
+                "equipment_category": "switchgear",
+                "quantity": 1,
+                "unit_cost_cents": 1000000,
+                "total_cost_cents": 1000000,
+                "committed_delivery_day": 40,
+                "status": "ISSUED",
+                "amendment_allowed": "True",
+            },
+        ],
+        rec_rows=[
+            {
+                "action_id": "OPT-WAIV",
+                "action_type": "REQUEST_ENGINEERING_APPROVAL",
+                "title": "Unapproved Safety Waiver",
+                "target_po_id": "PO-P1",
+                "target_equipment_id": "EQ-P1",
+                "replacement_equipment_id": "",
+                "inventory_id": "",
+                "affected_activity_id": "",
+                "direct_cost_cents": 500000,
+                "disruption_cost_cents": 0,
+                "lead_time_days": 0,
+                "delivery_day_override": "",
+                "requires_engineering_approval": "True",
+                "approval_granted": "False",
+                "is_safety_critical_waiver": "True",
+                "resolves_requirements": "short_circuit_current_rating",
+                "satisfies_quantity": 1,
+                "mutually_exclusive_group": "",
+                "depends_on_action_ids": "",
+                "supplier_available": "True",
+                "resource_units_required": 1,
+            },
+            {
+                "action_id": "OPT-FIX",
+                "action_type": "UPGRADE_EQUIPMENT",
+                "title": "Factory Bus Upgrade 65 kA",
+                "target_po_id": "PO-P1",
+                "target_equipment_id": "EQ-P1",
+                "replacement_equipment_id": "",
+                "inventory_id": "",
+                "affected_activity_id": "",
+                "direct_cost_cents": 4000000,
+                "disruption_cost_cents": 0,
+                "lead_time_days": 5,
+                "delivery_day_override": 45,
+                "requires_engineering_approval": "False",
+                "approval_granted": "True",
+                "is_safety_critical_waiver": "False",
+                "resolves_requirements": "short_circuit_current_rating",
+                "satisfies_quantity": 1,
+                "mutually_exclusive_group": "",
+                "depends_on_action_ids": "",
+                "supplier_available": "True",
+                "resource_units_required": 1,
+            },
+        ],
+    )
+    b8, fm8 = ingest_project_directory(f8)
+    r8 = run_recovery_intelligence(b8, run_impact_intelligence(b8, run_delta_intelligence(b8, f8), f8, fm8))
+    pass_f8 = (
+        r8.status == "OPTIMAL"
+        and r8.partial_recovery is True
+        and r8.readiness_status == "CONDITIONAL_PARTIAL_RECOVERY"
+        and any(rej.action_id == "OPT-WAIV" for rej in r8.rejected_options)
+    )
+    results.append({"fixture": "adv_08_partial_recovery_waiver_rejection", "passed": pass_f8})
+
     passed_n = sum(1 for r in results if r["passed"])
     return {
         "total_fixtures": len(results),

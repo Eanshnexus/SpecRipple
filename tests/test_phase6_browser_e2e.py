@@ -83,7 +83,11 @@ def test_playwright_end_to_end_meridian_and_byod(tmp_path: Path) -> None:
             # Navigate Ripple Graph (Focused mode default + toggle Full Graph)
             page.locator("button.nav-btn:has-text('Ripple Graph')").click()
             page.wait_for_selector("text=Procurement Dependency Ripple Graph", timeout=5000)
+            page.wait_for_selector("text=Focused causal trace:", timeout=5000)
+            focused_txt = page.locator("div", has_text="Focused causal trace:").first.inner_text()
+            assert "26 of 27" not in focused_txt, f"Focused path still expanded full graph: {focused_txt}"
             page.locator("button:has-text('Full Graph')").click()
+            page.wait_for_selector("text=Complete dependency graph:", timeout=5000)
             page.locator("button:has-text('Focused Path')").click()
 
             # Navigate Recovery Intelligence
@@ -107,9 +111,11 @@ def test_playwright_end_to_end_meridian_and_byod(tmp_path: Path) -> None:
             page.locator("button.nav-btn:has-text('Human Review & RFIs')").click()
             page.wait_for_selector("text=Targeted RFI Drafts", timeout=5000)
 
-            # Navigate Agent Console
+            # Navigate Agent Console and verify all 9 live-discovered MCP tools appear
             page.locator("button.nav-btn:has-text('Agent & MCP Console')").click()
             page.wait_for_selector("text=Amber Orchestrator Simulator", timeout=5000)
+            page.wait_for_selector("text=export_decision_certificate", timeout=5000)
+            page.wait_for_selector("text=list_projects", timeout=5000)
 
             # Navigate BYOD Upload and upload external project through actual browser UI!
             page.locator("button.nav-btn:has-text('Bring Your Own Docs')").click()

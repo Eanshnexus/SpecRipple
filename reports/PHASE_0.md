@@ -18,4 +18,4 @@
 - Established `SOURCES.md`, `DECISIONS.md`, `BUILD_STATUS.md`, `docs/DOMAIN_RESEARCH.md`, `docs/COMPETITIVE_ANALYSIS.md`, `pyproject.toml`, `Makefile`, `LICENSE`, `.env.example`.
 
 ## Known Defects / Environment Notes
-- Node.js v26.13.1 is installed at `C:\Users\Work\Desktop\New folder\Nodejs\node.exe`, which requires `BypassSandbox: true` and `npm.cmd` due to PowerShell script execution policy (`DECISIONS.md` ADR-006).
+- Node.js v26.13.1 is installed outside the default PATH on Windows and requires `npm.cmd` due to PowerShell script execution policy (`DECISIONS.md` ADR-006).

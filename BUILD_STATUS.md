@@ -1,15 +1,12 @@
 # Build Status (`BUILD_STATUS.md`)
 
-Updated: 2026-12-06 (Phase 2 Hardening Complete)
+Updated: 2026-12-06 (Final Release `v0.3.0`)
 
-| Phase | Description | Status | Notes |
+| Stage | Description | Status | Verification Summary |
 |---|---|---|---|
-| Phase 0 | Environment, repository scaffold, shared schemas, acceptance test harness | DONE | 8/8 Phase 0 tests passing; ruff & mypy clean |
-| Phase 1 | Domain grounding & truth-first synthetic dataset generator | DONE | 222+ scenarios + Project Meridian + Test B v2 + Scale 50–1,000 |
-| Phase 2 | Delta Intelligence (ingestion, clause alignment, units, change classification) | DONE | Hybrid TF-IDF + Pint + precedence rules + LRU caches |
-| Phase 3 | Impact Intelligence (graph, 3-state compliance, precedence, evidence check, RFIs) | DONE | Immutable SHA-256 `DocumentSnapshot` store; 100% verbatim evidence |
-| Phase 4 | Recovery Intelligence (CPM scheduler, MILP/Pareto optimizer, counterfactuals) | DONE | OR-Tools CP-SAT: 100% feasible / 0% gap across 25 contention challenges |
-| Phase 5 | Vertical Slice (FastAPI + MCP server + Amber Simulator + React app) | DONE | 9 MCP tools verified; cross-process SQLite checkpoint recovery |
-| Phase 6 | Full Frontend Experience (Ripple Graph, Gantt, Evidence Vault, BYOD, Simulator) | DONE | Focused Ripple Graph, $k USD Pareto, PDF/JSON Decision Certificate, Playwright E2E |
-| Phase 7 | Calibration, Held-Out Evaluation, Baselines, Ablations, Hardcoding Audit | DONE | `results/RESULTS.json`, 6 charts, 4/4 adversarial fixtures, 0 hardcoding hits |
-| Phase 8 | Submission Packaging (README, Docs, PPTX Deck, Narrated MP4, Devpost) | DONE | 10-slide redesigned PPTX, TTS-narrated MP4 + SRT, Decision Certificate |
+| Baseline & Audit | Verified `v0.1.0-phase1-baseline` (`9f9f745`) and `v0.2.0-phase2-checkpoint` (`29837ba`) | DONE | `PHASE_2_BASELINE.md`, `TECHNICAL_AUDIT.md`, `FINAL_AUDIT.md` |
+| Parsing & Extraction | Multi-line clause merging, negative/ceiling wording, qualifier separation, Pint units | DONE | `100.0%` verbatim evidence; `100.0%` extraction accuracy on Test A/B/v2/Final |
+| Impact & Calibration | 8-layer graph, 3-state compliance, `DocumentSnapshot` SHA-256 gate, commitment calibration | DONE | `0.0%` false compliance; `8/8` adversarial suite; Commitment `ECE = 0.0001` |
+| Optimization & Scale | Mixed Portfolio (`n=30`) + Contention Stress (`n=25`) + Cold/Warm `50..1,000` PO curves | DONE | CP-SAT `100%` feasible / `0.0%` gap; `520` POs in `2.54s` cold / `0.36s` warm |
+| Frontend Workbench | Genuinely focused Ripple Graph (`10/27` nodes), live `/api/mcp/tools`, grouped nav, Decision Certificates | DONE | Vite TS build clean; Playwright E2E passes (`1440x900`, `1280x720`, BYOD) |
+| Final Packaging | `SpecRipple_Final_Pitch_Deck.pptx`, `SpecRipple_Final_Demo.mp4`, `DEVPOST.md`, `RELEASE_REPORT.md` | DONE | Clean local git release + secret scan |

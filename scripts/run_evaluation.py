@@ -133,7 +133,7 @@ def _generate_charts(results: dict[str, Any], charts_dir: Path) -> None:
         ax1.set_xticks(xx)
         ax1.set_xticklabels(snames, fontsize=8.5)
         ax1.set_ylabel("Percentage (%)")
-        ax1.set_title("Multi-PO Optimization Challenge Suite (n=25 Contention Cases)")
+        ax1.set_title("Multi-PO Contention Stress Test (n=25 Coupled Instances)")
         ax1.legend(frameon=False)
         ax1.grid(axis="y", linestyle="--", alpha=0.35)
         fig.tight_layout()
@@ -157,7 +157,9 @@ def main() -> None:
     print("Test B Original:", json.dumps(results["test_b_metrics"], indent=2))
     print("Test B v2 Untouched:", json.dumps(results["test_b_v2_metrics"], indent=2))
     print("Adversarial:", json.dumps(results["adversarial_suite"], indent=2))
-    print("Opt Challenge:", json.dumps(results["optimization_challenge"], indent=2))
+    print("Opt Challenge (Contention):", json.dumps(results["optimization_challenge"], indent=2))
+    print("Mixed Opt Suite:", json.dumps(results["mixed_optimization_suite"], indent=2))
+    print("Commitment Calibration:", json.dumps(results["commitment_calibration"], indent=2))
     print("Scale Curve:", json.dumps(results["scale_curve"], indent=2))
 
 

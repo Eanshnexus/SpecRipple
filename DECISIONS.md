@@ -31,7 +31,7 @@ All significant design choices and trade-offs made during autonomous engineering
 
 ## ADR-006: Node.js Execution on Windows Environment
 - **Date:** 2026-12-06
-- **Context:** During Phase 0 inspection, `node.exe` was located under `C:\Users\Work\Desktop\New folder\Nodejs\` (v26.13.1), outside the standard sandbox path, and `npm.ps1` is blocked by Windows PowerShell Restricted execution policy.
+- **Context:** During initial Windows environment inspection, `node.exe` (v26.13.1) was located outside the standard sandbox PATH, and `npm.ps1` is blocked by PowerShell execution policy.
 - **Decision:** Invoke `npm.cmd` / `npx.cmd` via `BypassSandbox: true` strictly for frontend package install/build commands when needed, keeping all Python backend, tests, evaluation, and static verification inside the standard sandbox whenever possible.
 
 ## ADR-007: Immutable Byte-Hashed DocumentSnapshot Store
@@ -54,3 +54,8 @@ All significant design choices and trade-offs made during autonomous engineering
 - **Date:** 2026-12-06
 - **Context:** Procurement stakeholders need an audit-ready artifact for change-board approvals, and single-violation recovery instances do not sufficiently differentiate OR-Tools CP-SAT from greedy heuristics.
 - **Decision:** Added `src/specripple/reports/certificate.py` generating PDF + JSON Decision Certificates (REST `/api/.../certificate.pdf|json` and MCP `export_decision_certificate`), plus `src/specripple/eval/opt_challenge.py` benchmarking 5 solvers across 25 shared-inventory/shared-crew/coupled-CPM contention instances.
+
+## ADR-011: Directional Causal Ripple Graph, Live MCP Discovery & Mixed Optimization Validation
+- **Date:** 2026-12-06
+- **Context:** Final technical audit revealed three subtle issues: (a) seeding the Ripple Graph BFS with `SPEC-REV-LATEST` expanded focused paths across `26 of 27` nodes, (b) `AgentConsoleView` hardcoded 7 MCP tool names instead of reading the live server registry, and (c) finding-level calibration mixed parameter accuracy with PO-level overall state while optimization lacked a mixed suite containing greedy-optimal simple cases and genuinely infeasible projects.
+- **Decision:** Restricted `Focused Path` to bidirectional causal tracing from the selected PO/Requirement without fanning out from `SPEC-REV-LATEST` (`10 of 27` nodes default), added `GET /api/mcp/tools` introspecting `specripple.mcp_server` dynamically (9 tools), added multi-line PDF clause wrapping + negative/ceiling operators, fitted a dedicated PO-commitment `ConfidenceCalibrator` on `val` (`ECE = 0.0001`), expanded independent adversarial tests to `8/8`, and added a 30-case Mixed Optimization Suite alongside a post-freeze `n=40` untouched evaluation.

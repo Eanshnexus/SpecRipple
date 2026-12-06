@@ -54,7 +54,7 @@ def main() -> None:
                 ("Counterfactual Sim", "06_simulator.png", "Hypothetical Counterfactual Simulator"),
                 ("Evidence Vault", "07_evidence_vault.png", "Project Document Library"),
                 ("Human Review & RFIs", "08_human_review.png", "Targeted RFI Drafts"),
-                ("Agent & MCP Console", "09_agent_console.png", "Amber Orchestrator Simulator"),
+                ("Agent & MCP Console", "09_agent_console.png", "export_decision_certificate"),
                 ("Benchmark Lab", "10_benchmark_lab.png", "Test A Change F1"),
             ]
             for btn_text, fname, wait_text in tabs:

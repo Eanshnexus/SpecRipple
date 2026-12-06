@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { fetchBenchmarks, fetchDocumentContent, submitHumanReview, uploadByodProject } from "../api";
+import { fetchBenchmarks, fetchDocumentContent, fetchMcpTools, submitHumanReview, uploadByodProject } from "../api";
 import type {
   EvidenceItem,
   HumanReviewItem,
@@ -269,6 +269,16 @@ export const AgentConsoleView: React.FC<{ job: JobRecord }> = ({ job }) => {
   const deltaMeta = job.delta_result?.execution_metadata ?? {};
   const impactMeta = job.impact_result?.execution_metadata ?? {};
   const recMeta = job.recovery_result?.execution_metadata ?? {};
+  const [mcpInfo, setMcpInfo] = useState<{
+    server_name: string;
+    simulated_amber_client: string;
+    tool_count: number;
+    tools: Array<{ name: string; description: string }>;
+  } | null>(null);
+
+  useEffect(() => {
+    fetchMcpTools().then(setMcpInfo).catch(() => {});
+  }, []);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -335,29 +345,43 @@ export const AgentConsoleView: React.FC<{ job: JobRecord }> = ({ job }) => {
 
       <div className="panel">
         <div className="panel-header">
-          <h2 className="panel-title">Amber Orchestrator Simulator (MCP Tool Pipeline)</h2>
+          <h2 className="panel-title">
+            Amber Orchestrator Simulator & Live MCP Tool Inventory ({mcpInfo?.tool_count ?? 9} Tools)
+          </h2>
+          <span className="badge badge-blue">Local Simulation (Not Kaya Production)</span>
         </div>
-        <div style={{ fontSize: 12.5, marginBottom: 8 }}>
-          Kaya's Amber orchestrator invokes SpecRipple via stdio MCP using{" "}
-          <span className="mono">python scripts/amber_simulator.py {job.project_id}</span>, chaining{" "}
-          <span className="mono">ingest_project</span> → <span className="mono">diff_specification</span> →{" "}
-          <span className="mono">assess_impact</span> → <span className="mono">plan_recovery</span>.
+        <div style={{ fontSize: 12.5, marginBottom: 10 }}>
+          Kaya's Amber agent connects locally via stdio MCP (
+          <span className="mono">python scripts/amber_simulator.py {job.project_id}</span>), discovering live
+          registered tools directly from <span className="mono">specripple.mcp_server</span>.
         </div>
-        <pre className="quote-box" style={{ maxHeight: 240, overflowY: "auto" }}>
+        {mcpInfo && mcpInfo.tools.length > 0 && (
+          <table className="data-table" style={{ marginBottom: 12 }}>
+            <thead>
+              <tr>
+                <th>MCP Tool Name</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mcpInfo.tools.map((t) => (
+                <tr key={t.name}>
+                  <td className="mono" style={{ fontWeight: 700 }}>{t.name}</td>
+                  <td>{t.description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <pre className="quote-box" style={{ maxHeight: 210, overflowY: "auto" }}>
           {JSON.stringify(
             {
-              mcp_tools: [
-                "ingest_project",
-                "diff_specification",
-                "assess_impact",
-                "plan_recovery",
-                "simulate_recovery",
-                "analyze_change",
-                "get_job",
-              ],
+              mcp_server: mcpInfo?.server_name ?? "specripple-procurement-intelligence",
+              registered_mcp_tools: mcpInfo ? mcpInfo.tools.map((t) => t.name) : [],
               delta_summary: job.delta_result?.summary,
               impact_summary: job.impact_result?.summary,
               recovery_status: job.recovery_result?.status,
+              readiness_status: job.recovery_result?.readiness_status,
             },
             null,
             2
@@ -397,12 +421,15 @@ export const BenchmarkLabView: React.FC = () => {
   const testA = res.test_a_metrics ?? {};
   const testB = res.test_b_metrics ?? {};
   const testBV2 = res.test_b_v2_metrics ?? {};
+  const freshMetrics = res.fresh_seed_metrics ?? {};
+  const commCal = res.commitment_calibration ?? {};
   const baselines = (res.baselines ?? []) as Array<Record<string, any>>;
   const ablations = (res.ablations ?? []) as Array<Record<string, any>>;
-  const calBins = (res.calibration?.bins ?? []) as Array<Record<string, any>>;
+  const calBins = (res.commitment_calibration?.bins ?? res.calibration?.bins ?? []) as Array<Record<string, any>>;
   const scale = res.scale_test ?? {};
   const scaleCurve = (res.scale_curve ?? []) as Array<Record<string, any>>;
   const optSolvers = (res.optimization_challenge?.solvers ?? []) as Array<Record<string, any>>;
+  const mixedSolvers = (res.mixed_optimization_suite?.solvers ?? []) as Array<Record<string, any>>;
   const adv = res.adversarial_suite ?? {};
 
   return (
@@ -420,13 +447,16 @@ export const BenchmarkLabView: React.FC = () => {
           <div className="kpi-sub">Held-out unseen templates (n={testA.n_scenarios ?? 0})</div>
         </div>
         <div className="kpi-card">
-          <div className="kpi-label">Test A 3-State Accuracy</div>
-          <div className="kpi-value">{((testA.three_state_accuracy ?? 0) * 100).toFixed(1)}%</div>
-          <div className="kpi-sub">False-alarm rate: {((testA.false_alarm_rate ?? 0) * 100).toFixed(1)}%</div>
+          <div className="kpi-label">Final Frozen Acc (n={freshMetrics.n_scenarios ?? 0})</div>
+          <div className="kpi-value tabular">{((freshMetrics.three_state_accuracy ?? testA.three_state_accuracy ?? 0) * 100).toFixed(1)}%</div>
+          <div className="kpi-sub">
+            Test A Regression: {((testA.three_state_accuracy ?? 0) * 100).toFixed(1)}% · FCR:{" "}
+            {((freshMetrics.false_compliance_rate ?? 0) * 100).toFixed(1)}%
+          </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-label">Evidence Verbatim Rate</div>
-          <div className="kpi-value">{((testA.evidence_verbatim_rate ?? 0) * 100).toFixed(1)}%</div>
+          <div className="kpi-value tabular">{((testA.evidence_verbatim_rate ?? 0) * 100).toFixed(1)}%</div>
           <div className="kpi-sub">
             Test B Orig: {((testB.three_state_accuracy ?? 0) * 100).toFixed(1)}% · Untouched v2:{" "}
             {((testBV2.three_state_accuracy ?? 0) * 100).toFixed(1)}%
@@ -434,19 +464,53 @@ export const BenchmarkLabView: React.FC = () => {
         </div>
         <div className="kpi-card">
           <div className="kpi-label">520-PO Scale Latency</div>
-          <div className="kpi-value">{scale.end_to_end_ms ? `${Number(scale.end_to_end_ms).toFixed(0)} ms` : "N/A"}</div>
+          <div className="kpi-value tabular">{scale.end_to_end_ms ? `${Number(scale.end_to_end_ms).toFixed(0)} ms` : "N/A"}</div>
           <div className="kpi-sub">
-            Warm: {scale.warm_end_to_end_ms ? `${Number(scale.warm_end_to_end_ms).toFixed(0)} ms` : "N/A"} · ECE:{" "}
-            {res.calibration?.ece ?? "N/A"}
+            Warm: {scale.warm_end_to_end_ms ? `${Number(scale.warm_end_to_end_ms).toFixed(0)} ms` : "N/A"} · Comm. ECE:{" "}
+            {commCal.ece ?? res.calibration?.ece ?? "N/A"}
           </div>
         </div>
       </div>
+
+      {mixedSolvers.length > 0 && (
+        <div className="panel">
+          <div className="panel-header">
+            <h2 className="panel-title">
+              Mixed Portfolio Optimization Suite (n={res.mixed_optimization_suite?.n_cases ?? 0}: Simple, Coupled, Infeasible)
+            </h2>
+          </div>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Solver</th>
+                <th>Feasible Subset Acc</th>
+                <th>Infeasible Rejection</th>
+                <th>Opt. Gap (Feasible Only)</th>
+                <th>Runtime (ms)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mixedSolvers.map((s) => (
+                <tr key={s.name}>
+                  <td className="mono"><strong>{s.name}</strong></td>
+                  <td className="mono tabular">{(s.feasible_subset_feasibility_rate * 100).toFixed(1)}%</td>
+                  <td className="mono tabular">{(s.infeasible_detection_rate * 100).toFixed(1)}%</td>
+                  <td className="mono tabular">
+                    {s.mean_opt_gap_on_feasible_pct !== null ? `${s.mean_opt_gap_on_feasible_pct.toFixed(2)}%` : "N/A"}
+                  </td>
+                  <td className="mono tabular">{s.mean_runtime_ms} ms</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {optSolvers.length > 0 && (
         <div className="panel">
           <div className="panel-header">
             <h2 className="panel-title">
-              Multi-PO Optimization Challenge Suite (n={res.optimization_challenge?.n_cases ?? 0}, Adversarial:{" "}
+              Multi-PO Contention Stress Test (n={res.optimization_challenge?.n_cases ?? 0}, Adversarial:{" "}
               {adv.passed ?? 0}/{adv.total_fixtures ?? 0})
             </h2>
           </div>
@@ -690,11 +754,12 @@ export const ByodUploadView: React.FC<{ onProjectCreated: (projectId: string) =>
           <h2 className="panel-title">Input Format Guidance & CSV Templates</h2>
         </div>
         <p style={{ marginTop: 0 }}>
-          Supported formats: <strong>PDF</strong>, <strong>DOCX</strong>, <strong>TXT/MD</strong>, <strong>CSV</strong>,
-          and <strong>JSON</strong>. Name specification files with <span className="mono">rev1</span> /{" "}
-          <span className="mono">rev2</span> / <span className="mono">addendum</span> /{" "}
-          <span className="mono">datasheets</span> for automatic role detection. Absent procurement records are never
-          fabricated.
+          Supported formats: <strong>Digital PDF</strong>, <strong>DOCX</strong>, <strong>TXT/MD</strong>,{" "}
+          <strong>CSV</strong>, and <strong>JSON</strong>. Scanned image-only PDFs (raster OCR) and CAD drawings are
+          not currently parsed and will conservatively produce unresolved findings. Name specification files with{" "}
+          <span className="mono">rev1</span> / <span className="mono">rev2</span> /{" "}
+          <span className="mono">addendum</span> / <span className="mono">datasheets</span> for automatic role
+          detection. Absent procurement records are never fabricated.
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <a className="btn" href="/api/templates/purchase_orders.csv" download>

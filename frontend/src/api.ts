@@ -89,6 +89,15 @@ export async function fetchBenchmarks(): Promise<{ evaluated: boolean; results?:
   return reqJson("/benchmarks");
 }
 
+export async function fetchMcpTools(): Promise<{
+  server_name: string;
+  simulated_amber_client: string;
+  tool_count: number;
+  tools: Array<{ name: string; description: string }>;
+}> {
+  return reqJson("/mcp/tools");
+}
+
 export async function uploadByodProject(formData: FormData): Promise<{
   project_id: string;
   saved_files: string[];

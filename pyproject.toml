@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "specripple"
-version = "0.1.0"
+version = "0.3.0"
 description = "SpecRipple: Evidence-Grounded Procurement Change Intelligence for Construction Supply Chains"
 readme = "README.md"
 requires-python = ">=3.11"

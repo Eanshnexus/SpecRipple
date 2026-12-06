@@ -71,6 +71,16 @@ export const RecoveryIntelligenceView: React.FC<RecoveryViewProps> = ({ recovery
         )}
 
         {recovery.pareto_frontier.length > 0 && (
+          <div style={{ fontSize: 12, color: "var(--ink-secondary)", marginBottom: 10 }}>
+            <strong>Financial Basis:</strong>{" "}
+            <span className="mono tabular">
+              Total Modelled Impact = (Direct + Disruption Cost) + (Delay Days × Daily Delay Penalty)
+            </span>
+            . Pareto plans minimize direct expenditure against schedule extension; delay penalties are additive.
+          </div>
+        )}
+
+        {recovery.pareto_frontier.length > 0 && (
           <div className="two-col" style={{ alignItems: "center" }}>
             <div style={{ height: 240 }}>
               <ResponsiveContainer width="100%" height="100%">
@@ -145,10 +155,10 @@ export const RecoveryIntelligenceView: React.FC<RecoveryViewProps> = ({ recovery
                 </thead>
                 <tbody>
                   {recovery.pareto_frontier.map((p: RecoveryPlan) => (
-                    <tr key={p.plan_id}>
-                      <td className="mono">
+                    <tr key={p.plan_id} style={{ background: p.is_recommended ? "#f2f8f5" : undefined }}>
+                      <td className="mono tabular">
                         <strong>{p.plan_id}</strong>{" "}
-                        {p.is_recommended && <span className="badge badge-green">REC</span>}
+                        {p.is_recommended && <span className="badge badge-green">RECOMMENDED</span>}
                       </td>
                       <td>
                         <div>{p.selected_action_titles.join(" + ")}</div>
@@ -160,11 +170,11 @@ export const RecoveryIntelligenceView: React.FC<RecoveryViewProps> = ({ recovery
                           Evidence ({p.supporting_evidence.length})
                         </button>
                       </td>
-                      <td className="mono">{fmtUsd(p.direct_cost_cents + p.disruption_cost_cents)}</td>
-                      <td className="mono">
+                      <td className="mono tabular">{fmtUsd(p.direct_cost_cents + p.disruption_cost_cents)}</td>
+                      <td className="mono tabular">
                         +{p.delay_days}d (D{p.project_completion_day})
                       </td>
-                      <td className="mono">
+                      <td className="mono tabular">
                         <strong>{fmtUsd(p.total_impact_cents)}</strong>
                       </td>
                       <td>

@@ -27,7 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="SpecRipple API",
-        version="0.1.0",
+        version="0.3.0",
         description="Evidence-Grounded Procurement Change Intelligence REST API",
     )
     app.add_middleware(
@@ -44,7 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "status": "ok",
             "offline_mode": not cfg.enable_llm,
             "mcp_server": "specripple-procurement-intelligence",
-            "version": "0.1.0",
+            "version": "0.3.0",
         }
 
     @app.get("/api/projects")
@@ -287,6 +287,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "message": "Not evaluated — run scripts/run_evaluation.py to populate results/RESULTS.json.",
             }
         return {"evaluated": True, "results": json.loads(res_path.read_text(encoding="utf-8"))}
+
+    @app.get("/api/mcp/tools")
+    async def get_mcp_tools() -> dict[str, Any]:
+        """Introspect live registered tools from the official Python MCPServer."""
+        from specripple.mcp_server import mcp as mcp_srv
+
+        tools = await mcp_srv.list_tools()
+        return {
+            "server_name": "specripple-procurement-intelligence",
+            "simulated_amber_client": "scripts/amber_simulator.py (local stdio simulation only — not Kaya production)",
+            "tool_count": len(tools),
+            "tools": [{"name": t.name, "description": t.description or ""} for t in tools],
+        }
 
     dist_dir = cfg.root_dir / "frontend" / "dist"
     if dist_dir.is_dir():

@@ -1,17 +1,17 @@
-# SpecRipple — Narrated Demonstration Script & Recording Manifest
+# SpecRipple — Final Demonstration Script & Recording Manifest
 
-- **Target & Limit:** Strictly `<= 5:00` (`< 300s`).
-- **Automated Generator:** `scripts/record_demo_video.py` (synthesizes Windows SAPI TTS audio, runs live synchronized Playwright walkthrough at `1280x720`, exports `submission/VOICEOVER_NARRATION.txt` & `submission/SpecRipple_Demo_Walkthrough.srt`, and muxes H.264 + AAC + SRT into `submission/SpecRipple_Demo_Walkthrough.mp4`).
-- **Primary Demo Project:** Project Meridian — Data Centre Expansion *(Synthetic Dataset, Seed 20261206)*
+- **Deliverable:** `submission/SpecRipple_Final_Demo.mp4` (subtitles: `submission/SpecRipple_Final_Demo.srt`, script: `submission/VOICEOVER_NARRATION.txt`)
+- **Generator:** `scripts/record_demo_video.py` (Windows SAPI voiceover + synchronized Playwright walkthrough at `1280x720` + H.264/AAC/SRT muxing)
+- **Constraint:** Strictly `< 300s` (`<= 5:00`), target `4:00–4:50`.
 
-## Walked Scenes
+## Walked Walkthrough Sequence
 
-1. **Opening (`Project Overview`):** Spec revision raises switchgear SCCR from `50 kA` to `65 kA`; overview cards summarize 3 material changes, 2 preserved POs, 1 violation, 2 open RFIs, and conditional recovery.
-2. **Revision Intelligence (`Equiv. Rewrites` -> `Material`):** Pint normalizes `480 V` -> `0.48 kV` and `3,000 A` -> `3.0 kA` as non-breaking equivalent rewrites; filters down to 3 material revisions including Addendum 01 precedence.
-3. **Ripple Graph (`Focused Path` -> `Full Graph`):** Defaults cleanly to Focused Path view showing `PO-102` `VIOLATED` path, then expands to show `PO-101` (`80 kA`) preserved `SATISFIED` and `PO-104` `REVALIDATE (ADMIN)` absorbed in `29d` float.
-4. **Evidence Verification (`Evidence Drawer`):** Clicking `Verify` opens the independent SHA-256 byte-hashed `DocumentSnapshot` inspector verifying page location and verbatim quote on disk.
-5. **Human Review & RFIs (`UNRESOLVED`):** Shows `PO-103` missing SCCR and `PO-105` AIC-vs-SCCR trap generating targeted supplier RFIs rather than guessing.
-6. **Recovery Intelligence (`Cost vs. Delay Pareto`):** OR-Tools CP-SAT rejects `$12k` unapproved safety waiver and `$420k` over-budget charter, surfaces 4 exact non-dominated plans (`$145k–$250k`, `+4d to +18d`), and flags `CONDITIONAL_PARTIAL_RECOVERY`.
-7. **Schedule Intelligence & Counterfactual Simulator:** Compares baseline vs. recovery Gantt critical path and runs a live what-if re-optimization without altering live POs.
-8. **Decision Certificate Export:** Shows one-click PDF and JSON export (`submission/project-meridian_decision_certificate.{pdf,json}`).
-9. **Agent & MCP Console + Benchmark Lab:** Demonstrates 9 official MCP tools (`amber_simulator.py`), `97.9%` Test A F1, `100%` Test B & Test B v2, `100%` verbatim evidence, `0%` opt challenge gap across 25 cases, and `5.25s` cold / `0.83s` warm 520-PO scaling.
+1. **Project Overview:** Operational Assessment Summary for Project Meridian (`50 kA -> 65 kA`, 1 PO requires corrective action, 2 require supplier evidence, 2 verified compliant, conditional recovery readiness).
+2. **Revision Intelligence:** Pint unit normalization filters `480 V -> 0.48 kV` and `3,000 A -> 3.0 kA`; filtering to `MATERIAL` isolates SCCR, coupled breaker interrupting rating, and Addendum 01 metering under documented precedence.
+3. **Ripple Graph (Focused vs. Full):** Defaults cleanly to a **10-of-27-node Focused Causal Trace** around `PO-2026-1002` (`VIOLATED`), then expands to the 27-node `Full Graph` to prove `PO-101` (`80 kA`) stays preserved `SATISFIED` cleanly.
+4. **Evidence Drawer (`DocumentSnapshot`):** Clicking `Verify` re-checks byte-level SHA-256 digest, page locator, and verbatim quote on disk.
+5. **Human Review & RFIs:** Demonstrates safe abstention on `PO-103` (missing SCCR) and `PO-105` (`65 kA` breaker AIC without assembly SCCR — NEC 110.10 trap) with targeted RFI drafting.
+6. **Recovery Intelligence (`OR-Tools CP-SAT`):** Explains Direct+Disruption Cost vs. Delay Penalty financial breakdown, rejects the `$12k` unapproved safety waiver & `$420k` over-budget charter, and displays `CONDITIONAL_PARTIAL_RECOVERY`.
+7. **Schedule Intelligence & Counterfactual Simulator:** Compares baseline vs. recovery CPM critical path (`+4d`) and runs a live counterfactual re-optimization without touching POs.
+8. **Decision Certificate & MCP Console:** Shows PDF/JSON Decision Certificate export and live introspection of all 9 registered MCP tools (`specripple.mcp_server` + local Amber stdio simulation).
+9. **Benchmark Lab:** Highlights final frozen results (`98.8%` Final Frozen Acc, `100%` Test B v2, `8/8` adversarial, `100%` feasible CP-SAT across Mixed & Contention suites, `2.5s` cold / `0.36s` warm 520-PO scaling, `$0.00` offline cost).

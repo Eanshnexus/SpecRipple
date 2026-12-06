@@ -46,53 +46,104 @@ function statusStyle(status: string): { border: string; bg: string; badge: strin
 }
 
 export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInspectEvidence }) => {
+  const poNodes = useMemo(
+    () => impact.graph_nodes.filter((n) => n.node_type === "PURCHASE_ORDER"),
+    [impact.graph_nodes]
+  );
   const reqNodes = useMemo(
     () => impact.graph_nodes.filter((n) => n.node_type === "REQUIREMENT"),
     [impact.graph_nodes]
   );
 
-  // Default to the first VIOLATED or UNRESOLVED requirement for focused readability
-  const defaultFocusReq = useMemo(() => {
-    const v = reqNodes.find((r) => r.status === "VIOLATED") ?? reqNodes.find((r) => r.status === "UNRESOLVED");
-    return v?.node_id ?? "ALL";
-  }, [reqNodes]);
+  // Default to the first VIOLATED or UNRESOLVED Purchase Order for a crisp causal trace (~8 nodes),
+  // rather than expanding all siblings from SPEC-REV-LATEST.
+  const defaultFocusId = useMemo(() => {
+    const vPo = poNodes.find((p) => p.status === "VIOLATED") ?? poNodes.find((p) => p.status === "UNRESOLVED");
+    if (vPo) return vPo.node_id;
+    const vReq = reqNodes.find((r) => r.status === "VIOLATED") ?? reqNodes.find((r) => r.status === "UNRESOLVED");
+    return vReq?.node_id ?? poNodes[0]?.node_id ?? reqNodes[0]?.node_id ?? "ALL";
+  }, [poNodes, reqNodes]);
 
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
-  const [reqFilter, setReqFilter] = useState<string>(defaultFocusReq);
+  const [focusId, setFocusId] = useState<string>(defaultFocusId);
   const [viewMode, setViewMode] = useState<"focused" | "full">("focused");
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [expandedIds, setExpandedIds] = useState<string[]>([]);
 
-  const activeReqFilter = viewMode === "full" ? "ALL" : reqFilter === "ALL" ? defaultFocusReq : reqFilter;
+  const activeFocusId = viewMode === "full" ? "ALL" : focusId === "ALL" ? defaultFocusId : focusId;
 
   const { rfNodes, rfEdges, pathSummary } = useMemo(() => {
     let allowedIds: Set<string> | null = null;
-    if (activeReqFilter !== "ALL") {
-      allowedIds = new Set<string>([activeReqFilter, "SPEC-REV-LATEST"]);
-      let changed = true;
-      while (changed) {
-        changed = false;
+    if (activeFocusId !== "ALL") {
+      allowedIds = new Set<string>([activeFocusId]);
+      const upSet = new Set<string>([activeFocusId]);
+      const downSet = new Set<string>([activeFocusId]);
+
+      // 1. Upstream causal trace (NEVER expand downstream out of SPECIFICATION root!)
+      let chg = true;
+      while (chg) {
+        chg = false;
         for (const e of impact.graph_edges) {
-          if (allowedIds.has(e.source) && !allowedIds.has(e.target)) {
-            allowedIds.add(e.target);
-            changed = true;
-          }
-          if (
-            (e.edge_type === "PURCHASE_ORDER_CONTAINS" || e.edge_type === "SUBMITTAL_APPROVES") &&
-            allowedIds.has(e.target) &&
-            !allowedIds.has(e.source)
-          ) {
+          if (upSet.has(e.target) && !upSet.has(e.source)) {
+            if (e.source !== "SPEC-REV-LATEST") {
+              upSet.add(e.source);
+            }
             allowedIds.add(e.source);
-            changed = true;
+            chg = true;
           }
         }
       }
-    }
 
-    // Expand neighborhood around selected node if clicked in focused mode
-    if (selectedNodeId && allowedIds) {
-      for (const e of impact.graph_edges) {
-        if (e.source === selectedNodeId) allowedIds.add(e.target);
-        if (e.target === selectedNodeId) allowedIds.add(e.source);
+      // 2. Downstream causal trace (Equipment -> PO -> Submittal/Inventory -> Delivery -> Install -> Milestone)
+      chg = true;
+      while (chg) {
+        chg = false;
+        for (const e of impact.graph_edges) {
+          if (downSet.has(e.source) && !downSet.has(e.target)) {
+            downSet.add(e.target);
+            allowedIds.add(e.target);
+            chg = true;
+          }
+          // Include direct Submittal / Inventory nodes pointing into kept PO/Delivery targets
+          if (
+            (e.edge_type === "SUBMITTAL_APPROVES" || e.edge_type === "INVENTORY_ALLOCATED_TO") &&
+            downSet.has(e.target) &&
+            !allowedIds.has(e.source)
+          ) {
+            allowedIds.add(e.source);
+            chg = true;
+          }
+        }
+      }
+
+      // Include immediate Purchase Order / Equipment / Upstream Requirement links
+      // without walking downstream out of SPECIFICATION root.
+      let extraChanged = true;
+      while (extraChanged) {
+        extraChanged = false;
+        for (const e of impact.graph_edges) {
+          if (e.edge_type === "PURCHASE_ORDER_CONTAINS" && allowedIds.has(e.source) && !allowedIds.has(e.target)) {
+            allowedIds.add(e.target);
+            extraChanged = true;
+          }
+          if (e.edge_type === "REQUIREMENT_APPLIES_TO" && allowedIds.has(e.target) && !allowedIds.has(e.source)) {
+            allowedIds.add(e.source);
+            extraChanged = true;
+          }
+          if (e.edge_type === "DOCUMENT_DESCRIBES" && allowedIds.has(e.target) && !allowedIds.has(e.source)) {
+            allowedIds.add(e.source);
+            extraChanged = true;
+          }
+        }
+      }
+
+      // On-demand branch expansion around clicked/expanded nodes
+      for (const expId of expandedIds) {
+        allowedIds.add(expId);
+        for (const e of impact.graph_edges) {
+          if (e.source === expId && e.source !== "SPEC-REV-LATEST") allowedIds.add(e.target);
+          if (e.target === expId) allowedIds.add(e.source);
+        }
       }
     }
 
@@ -112,9 +163,9 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
       byCol[col].push(n);
     }
 
-    const colSpacing = viewMode === "focused" ? 270 : 250;
-    const rowSpacing = viewMode === "focused" ? 115 : 102;
-    const nodeW = viewMode === "focused" ? 235 : 210;
+    const colSpacing = viewMode === "focused" ? 280 : 255;
+    const rowSpacing = viewMode === "focused" ? 128 : 106;
+    const nodeW = viewMode === "focused" ? 240 : 210;
 
     const nodes: Node[] = [];
     Object.entries(byCol).forEach(([colStr, list]) => {
@@ -187,12 +238,15 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
     return {
       rfNodes: nodes,
       rfEdges: edges,
-      pathSummary: `Showing ${filteredNodes.length} nodes & ${edges.length} evidence-backed edges (${sCount} satisfied, ${vCount} violated, ${uCount} unresolved POs). Click any node to expand links & inspect source quotes.`,
+      pathSummary: `${viewMode === "focused" ? "Focused causal trace" : "Complete dependency graph"}: ${filteredNodes.length} of ${impact.graph_nodes.length} nodes & ${edges.length} evidence-backed edges (${sCount} satisfied, ${vCount} violated, ${uCount} unresolved POs).`,
     };
-  }, [impact, statusFilter, activeReqFilter, viewMode, selectedNodeId]);
+  }, [impact, statusFilter, activeFocusId, viewMode, selectedNodeId, expandedIds]);
 
   const handleNodeClick = (_: React.MouseEvent, node: Node) => {
     setSelectedNodeId(node.id);
+    if (!expandedIds.includes(node.id)) {
+      setExpandedIds((prev) => [...prev, node.id]);
+    }
     const matchingEdges = impact.graph_edges.filter(
       (e) => (e.source === node.id || e.target === node.id) && e.evidence.length > 0
     );
@@ -222,21 +276,44 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
             Full Graph ({impact.graph_nodes.length} nodes)
           </button>
           {viewMode === "focused" && (
-            <select
-              className="select-input"
-              aria-label="Select requirement path"
-              value={activeReqFilter}
-              onChange={(e) => {
-                setReqFilter(e.target.value);
-                setSelectedNodeId(null);
-              }}
-            >
-              {reqNodes.map((r) => (
-                <option key={r.node_id} value={r.node_id}>
-                  [{r.status}] {r.label}
-                </option>
-              ))}
-            </select>
+            <>
+              <select
+                className="select-input"
+                aria-label="Select requirement or purchase order path"
+                value={activeFocusId}
+                onChange={(e) => {
+                  setFocusId(e.target.value);
+                  setSelectedNodeId(null);
+                  setExpandedIds([]);
+                }}
+              >
+                <optgroup label="Purchase Orders">
+                  {poNodes.map((p) => (
+                    <option key={p.node_id} value={p.node_id}>
+                      [{p.status}] {p.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Specification Requirements">
+                  {reqNodes.map((r) => (
+                    <option key={r.node_id} value={r.node_id}>
+                      [{r.status}] {r.label}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+              {expandedIds.length > 0 && (
+                <button
+                  className="btn"
+                  onClick={() => {
+                    setExpandedIds([]);
+                    setSelectedNodeId(null);
+                  }}
+                >
+                  Reset Focus
+                </button>
+              )}
+            </>
           )}
           <select
             className="select-input"

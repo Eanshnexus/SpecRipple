@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -36,18 +37,20 @@ def _render_text_pdf(path: Path, title: str, subtitle: str, lines: list[str]) ->
     c.setFont("Helvetica", 9.5)
 
     for line in lines:
-        if y < 60:
-            c.showPage()
-            page_num += 1
-            y = draw_header(page_num)
-            c.setFont("Helvetica", 9.5)
-        if line.startswith("PART ") or line.startswith("EQUIPMENT "):
-            c.setFont("Helvetica-Bold", 10)
-            c.drawString(54, y, line[:105])
-            c.setFont("Helvetica", 9.5)
-        else:
-            c.drawString(54, y, line[:115])
-        y -= 15
+        wrapped_parts = textwrap.wrap(line, width=102) or [""]
+        for wline in wrapped_parts:
+            if y < 60:
+                c.showPage()
+                page_num += 1
+                y = draw_header(page_num)
+                c.setFont("Helvetica", 9.5)
+            if line.startswith("PART ") or line.startswith("EQUIPMENT "):
+                c.setFont("Helvetica-Bold", 10)
+                c.drawString(54, y, wline)
+                c.setFont("Helvetica", 9.5)
+            else:
+                c.drawString(54, y, wline)
+            y -= 14
 
     c.save()
     return page_num

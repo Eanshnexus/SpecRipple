@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:28,844
+Welcome to SpecRipple — evidence-grounded procurement change intelligence for construction supply chains. In data center builds, switchgear is ordered months before engineering designs freeze. When an addendum raises short-circuit current rating (SCCR) from 50 kA to 65 kA, procurement teams cannot rely on a text diff. We need to know what breaks, what remains compliant, and how to recover.
+
+2
+00:00:29,194 --> 00:00:51,904
+In Revision Intelligence, SpecRipple's Delta agent extracts clauses with exact page spans, aligns across reordered sections, and normalizes physical units via Pint. Rewrites like 480 V to 0.48 kV and 3,000 A to 3.0 kA are filtered out cleanly as equivalent rewrites.
+
+3
+00:00:52,254 --> 00:01:10,171
+Filtering down to Material Changes isolates three true engineering revisions: assembly SCCR raised to 65 kA, a coupled breaker interrupting rating change, and mandatory metering added via Engineering Addendum 01 using documented precedence rules.
+
+4
+00:01:10,521 --> 00:01:33,091
+Our Ripple Graph now opens directly on a focused causal trace for the violated commitment: ten nodes linking requirements, EQ-002, PO-2026-1002, submittal invalidation, delivery, installation, and commissioning energization—readable at a glance without full-graph clutter.
+
+5
+00:01:33,441 --> 00:01:51,997
+Toggling to the Full Graph demonstrates selective preservation across all 27 nodes: PO-101 with certified 80 kA switchgear stays SATISFIED cleanly, while PO-104 feeder breakers absorb admin submittal revalidation within 29 days of float.
+
+6
+00:01:52,347 --> 00:02:09,668
+Clicking Verify on any finding opens the Evidence Drawer powered by immutable byte-hashed DocumentSnapshots. It verifies the file's SHA-256 hash, page number, and exact verbatim quote on disk, invalidating immediately if even a single byte is altered.
+
+7
+00:02:10,018 --> 00:02:37,228
+In Human Review and RFIs, PO-103 omits its SCCR rating, and PO-105 cites a 65 kA breaker AIC rating without assembly SCCR—a classic NEC 110.10 trap. SpecRipple refuses to conflate AIC with SCCR, keeps both UNRESOLVED, and drafts targeted supplier RFIs.
+
+8
+00:02:37,578 --> 00:03:00,198
+To resolve PO-102, Recovery Intelligence runs OR-Tools CP-SAT across procurement constraints and CPM precedence. It rejects an unapproved $12,000 safety waiver and over-budget charter, surfaces four Pareto plans separating direct cost from daily delay penalty, and marks readiness as conditional partial.
+
+9
+00:03:00,548 --> 00:03:12,065
+Schedule Intelligence compares baseline dates against the selected plan, showing the critical path moving through Hall B switchgear delivery while feeder breakers retain 29 days of float.
+
+10
+00:03:12,415 --> 00:03:23,237
+In the Counterfactual Simulator, managers test budget caps or option removals live against the real CP-SAT optimizer without altering production purchase orders.
+
+11
+00:03:23,587 --> 00:03:40,284
+From any run, SpecRipple exports a Procurement Change Decision Certificate in PDF and JSON documenting material changes, preserved POs, open RFIs, Pareto plans, SHA-256 hashes, and advisory disclaimers.
+
+12
+00:03:40,634 --> 00:03:54,825
+In Agent & MCP Console, SpecRipple dynamically introspects all nine registered MCP tools for Kaya's Amber agent, backed by SQLite checkpoints and verified locally by our independent Amber stdio simulator.
+
+13
+00:03:55,175 --> 00:04:26,164
+Finally, Benchmark Lab reports frozen results: 98.8% compliance accuracy with zero false compliance on our 40-case final suite, 100% cross-domain Test B v2, 8 of 8 adversarial tests, 100% feasible CP-SAT across mixed and contention suites, and 520 commitments in 2.5 seconds cold, 0.36 seconds warm—completely offline.

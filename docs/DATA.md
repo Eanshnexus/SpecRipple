@@ -21,11 +21,13 @@ SpecRipple uses a **truth-first synthetic dataset** generated programmatically b
 | `samples` (`project-meridian`) | 1 | `20261206` | Switchgear, Circuit Breakers | `family_ufgs_tabular` | Flagship demo scenario |
 | `dev` | 120 | `10000–10119` | Switchgear, Breakers, Distribution | `ufgs_tabular`, `csi_narrative`, `engineer_memo` | Engineering & unit testing |
 | `val` | 40 | `20000–20039` | Switchgear, Breakers, Distribution | `ufgs_tabular`, `csi_narrative`, `engineer_memo` | Confidence calibrator fitting & threshold selection |
-| `test_a` (Held-Out) | 40 | `30000–30039` | Switchgear, Breakers, Distribution | `family_heldout_modular` (unseen in dev/val) | Unseen document & paraphrase generalization |
-| `test_b` (Held-Out) | 20 | `40000–40019` | UPS, Generators, Chillers, CRAH | `family_mep_generalization` | Cross-domain equipment generalization |
+| `test_a` (Regression) | 40 | `30000–30039` | Switchgear, Breakers, Distribution | `family_heldout_modular` (unseen in dev/val) | Unseen template regression suite (post-inspection) |
+| `test_b` (Cross-Domain) | 20 | `40000–40019` | UPS, Generators, Chillers, CRAH | `family_mep_generalization` | Cross-domain equipment generalization |
 | `test_b_v2` (Untouched) | 20 | `70000–70019` | UPS, CRAH, Generators (`thd_input`, `efficiency`, `static_pressure`, `acoustic_level`) | `family_mep_generalization` | Untouched Phase 2 cross-domain evaluation |
-| `fresh_seed` (Untouched) | 15 | `89000–89014` | Switchgear, Breakers, Distribution | `family_heldout_modular` | Post-freeze untouched seed check |
-| `scale` | 5 sizes (`50..1000` POs) | `90001` | Switchgear, Breakers, Distribution | `family_ufgs_tabular` | Cold vs. Warm `DocumentSnapshot` scalability benchmark |
+| `final_frozen` (Untouched) | 40 | `95000–95039` | 25 Electrical + 15 MEP | `family_heldout_modular` / `family_mep_generalization` | Post-freeze final evaluation with word-wrapped PDF clauses |
+| `opt_challenge` + `mixed_opt` | 25 + 30 | `60000+` / `75000+` | Switchgear, Breakers, Multi-PO | Programmatic instances | Contention stress (`n=25`) & Mixed portfolio (`n=30`) |
+| `adversarial_suite` | 8 | Hand-authored | Switchgear, Transformers, General | Independent edge fixtures | Qualifier mismatch, tamper, wrapped clauses, missing precedence |
+| `scale` | 5 sizes (`50..1000` POs) | `90001` / `91000+` | Switchgear, Breakers, Distribution | `family_ufgs_tabular` | Cold vs. Warm `DocumentSnapshot` scalability benchmark |
 
 ## Source Inspiration & Limitations
 

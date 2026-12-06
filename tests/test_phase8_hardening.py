@@ -17,8 +17,9 @@ from specripple.config import Settings
 from specripple.datagen.renderers import render_world_to_disk
 from specripple.datagen.world import generate_truth_world
 from specripple.eval.adversarial import run_independent_adversarial_suite
-from specripple.eval.opt_challenge import evaluate_optimization_challenge
+from specripple.eval.opt_challenge import evaluate_mixed_optimization_suite, evaluate_optimization_challenge
 from specripple.evidence_check import compute_file_sha256, verify_evidence_item
+from specripple.extraction.spec_parser import extract_requirements_from_document
 from specripple.ingestion.snapshot import SnapshotStore
 from specripple.pipeline import SpecRippleService
 from specripple.schemas.evidence import EvidenceItem
@@ -144,3 +145,46 @@ def test_cross_process_sqlite_restart_recovery_and_mcp_errors(tmp_path: Path) ->
                 assert err_res.is_error or "not found" in err_res.content[0].text.lower()
 
     asyncio.run(_mcp_check())
+
+
+def test_mixed_optimization_suite_and_infeasibility_detection() -> None:
+    res = evaluate_mixed_optimization_suite(n_cases=15)
+    by_name = {s["name"]: s for s in res["solvers"]}
+    cp = by_name["specripple_cpsat"]
+    assert cp["feasible_subset_feasibility_rate"] == 1.0
+    assert cp["infeasible_detection_rate"] == 1.0
+    assert cp["mean_opt_gap_on_feasible_pct"] == 0.0
+
+
+def test_mcp_tools_endpoint_lists_all_nine_live_tools(tmp_path: Path) -> None:
+    app = create_app(Settings.load(root_dir=tmp_path))
+    client = TestClient(app)
+    resp = client.get("/api/mcp/tools")
+    assert resp.status_code == 200
+    data = resp.json()
+    names = {t["name"] for t in data["tools"]}
+    expected = {
+        "list_projects",
+        "ingest_project",
+        "diff_specification",
+        "assess_impact",
+        "plan_recovery",
+        "simulate_recovery",
+        "analyze_change",
+        "get_job",
+        "export_decision_certificate",
+    }
+    assert expected.issubset(names)
+    assert data["tool_count"] >= 9
+
+
+def test_multiline_wrapped_pdf_clauses_preserve_verbatim_evidence(tmp_path: Path) -> None:
+    w = generate_truth_world("wrap-check", seed=95_001, split="test_a", domain_group="electrical")
+    render_world_to_disk(w, tmp_path / "datasets", tmp_path / "gt")
+    pdir = tmp_path / "datasets" / "test_a" / "wrap-check"
+    rev2 = pdir / "documents" / "spec_rev2.pdf"
+    reqs = extract_requirements_from_document(rev2, "d2", "2.0")
+    assert any(r.parameter == "short_circuit_current_rating" and r.value is not None for r in reqs)
+    for r in reqs:
+        ver = verify_evidence_item(r.source_span, 0, pdir)
+        assert ver.status == "verified_verbatim", f"Wrapped clause failed verbatim verify: {r.source_span.quote}"

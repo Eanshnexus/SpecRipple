@@ -22,108 +22,131 @@ from playwright.sync_api import Page, sync_playwright
 
 from specripple.api.app import app
 
-SCENES: list[tuple[str, str, str]] = [
+SCENES: list[tuple[str, str, str, str]] = [
     (
         "01_opening",
         "Welcome to SpecRipple — evidence-grounded procurement change intelligence for construction supply chains. "
-        "In mission-critical data center projects, long-lead switchgear and power equipment are ordered months before "
-        "designs freeze. When an engineering revision increases short-circuit current rating from 50 kiloamperes to "
-        "65 kiloamperes, a procurement manager cannot rely on a simple PDF text diff. We need to know exactly what "
-        "breaks, what stays safe, and how to recover.",
-        "Project Overview — Spec Revision Arrives",
+        "In data center builds, switchgear is ordered months before engineering designs freeze. When an addendum "
+        "raises short-circuit current rating (SCCR) from 50 kA to 65 kA, procurement teams cannot rely on a text "
+        "diff. We need to know what breaks, what remains compliant, and how to recover.",
+        "Welcome to Spec Ripple, evidence-grounded procurement change intelligence for construction supply chains. "
+        "In data center builds, switchgear is ordered months before engineering designs freeze. When an addendum "
+        "raises short-circuit current rating, S C C R, from 50 to 65 kiloamperes, procurement teams cannot rely on a "
+        "text diff. We need to know what breaks, what remains compliant, and how to recover.",
+        "Project Overview — Operational Briefing",
     ),
     (
         "02_revisions_equiv",
-        "Let us open Revision Intelligence for Project Meridian. SpecRipple's first specialist, Delta Intelligence, "
-        "extracts clauses with exact source spans, aligns them semantically even when section numbers reorder, and "
-        "normalizes physical units using Pint. Notice how 480 volts to 0.48 kilovolts and 3,000 amperes to 3.0 "
-        "kiloamperes are recognized as equivalent rewrites and safely filtered out.",
-        "Delta Intelligence — Equivalent Unit Rewrites Filtered",
+        "In Revision Intelligence, SpecRipple's Delta agent extracts clauses with exact page spans, aligns across "
+        "reordered sections, and normalizes physical units via Pint. Rewrites like 480 V to 0.48 kV and 3,000 A to "
+        "3.0 kA are filtered out cleanly as equivalent rewrites.",
+        "In Revision Intelligence, Spec Ripple's Delta agent extracts clauses with exact page spans, aligns across "
+        "reordered sections, and normalizes physical units via Pint. Rewrites like 480 volts to 0.48 kilovolts and "
+        "3,000 amperes to 3.0 kiloamperes are filtered out cleanly as equivalent rewrites.",
+        "Delta Intelligence — Unit Normalization",
     ),
     (
         "03_revisions_material",
-        "Filtering down to genuine material revisions isolates three real technical changes: "
-        "assembly short-circuit current rating raised from 50 to 65 kiloamperes, a compound feeder breaker "
-        "interrupting rating revision, and mandatory power quality metering introduced by Engineering Addendum 01 "
-        "using documented contract precedence rules.",
-        "Delta Intelligence — Material Changes & Precedence",
+        "Filtering down to Material Changes isolates three true engineering revisions: assembly SCCR raised to 65 kA, "
+        "a coupled breaker interrupting rating change, and mandatory metering added via Engineering Addendum 01 "
+        "using documented precedence rules.",
+        "Filtering down to Material Changes isolates three true engineering revisions: assembly S C C R raised to "
+        "65 kiloamperes, a coupled breaker interrupting rating change, and mandatory metering added via Engineering "
+        "Addendum 01 using documented precedence rules.",
+        "Delta Intelligence — Material Revisions & Precedence",
     ),
     (
         "04_ripple_focused",
-        "Next, Impact Intelligence builds an eight-layer dependency graph linking specifications to equipment, "
-        "purchase orders, submittals, and milestones. Our signature Ripple Graph opens in Focused Path view so "
-        "every node and edge is immediately readable. We can clearly trace the 65 kiloampere requirement into "
-        "PO-102, which turns red as VIOLATED and invalidates its submittal approval.",
-        "Ripple Graph — Focused Causal Dependency Path",
+        "Our Ripple Graph now opens directly on a focused causal trace for the violated commitment: ten nodes linking "
+        "requirements, EQ-002, PO-2026-1002, submittal invalidation, delivery, installation, and commissioning "
+        "energization—readable at a glance without full-graph clutter.",
+        "Our Ripple Graph now opens directly on a focused causal trace for the violated commitment: ten nodes linking "
+        "requirements, equipment E Q 002, purchase order 2026-1002, submittal invalidation, delivery, installation, "
+        "and commissioning energization, readable at a glance without full-graph clutter.",
+        "Ripple Graph — Focused Causal Trace (10 of 27 Nodes)",
     ),
     (
         "05_ripple_preserved",
-        "Expanding to the full dependency graph demonstrates SpecRipple's selective preservation principle. "
-        "PO-101 already has certified 80 kiloampere equipment, so SpecRipple proves it remains SATISFIED with zero "
-        "rework required. Meanwhile, PO-104 feeder breakers meet 65 kiloamperes and absorb administrative "
-        "revalidation within 29 days of schedule float.",
-        "Ripple Graph — Preserving Compliant Commitments",
+        "Toggling to the Full Graph demonstrates selective preservation across all 27 nodes: PO-101 with certified "
+        "80 kA switchgear stays SATISFIED cleanly, while PO-104 feeder breakers absorb admin submittal revalidation "
+        "within 29 days of float.",
+        "Toggling to the Full Graph demonstrates selective preservation across all 27 nodes: P O 101 with certified "
+        "80 kiloampere switchgear stays SATISFIED cleanly, while P O 104 feeder breakers absorb admin submittal "
+        "revalidation within 29 days of float.",
+        "Ripple Graph — Full Graph & Selective Preservation",
     ),
     (
         "06_evidence_drawer",
-        "Trustworthiness is enforced by our independent DocumentSnapshot verifier. Clicking Verify on any finding "
-        "opens the Evidence Drawer, re-checking the source file's SHA-256 byte digest, exact page location, and "
-        "verbatim quotation on disk. If even one byte of a source document changes, the snapshot invalidates "
-        "immediately.",
-        "Independent Evidence Verification (SHA-256 & Verbatim Spans)",
+        "Clicking Verify on any finding opens the Evidence Drawer powered by immutable byte-hashed DocumentSnapshots. "
+        "It verifies the file's SHA-256 hash, page number, and exact verbatim quote on disk, invalidating "
+        "immediately if even a single byte is altered.",
+        "Clicking Verify on any finding opens the Evidence Drawer powered by immutable byte-hashed Document Snapshots. "
+        "It verifies the file's SHA-256 hash, page number, and exact verbatim quote on disk, invalidating "
+        "immediately if even a single byte is altered.",
+        "Independent Evidence Verification (SHA-256)",
     ),
     (
         "07_unresolved_rfi",
-        "Equally critical is knowing when not to guess. In Human Review and RFIs, PO-103 omits its SCCR "
-        "datasheet value, and PO-105 lists a 65 kiloampere breaker interrupting rating without an assembly SCCR — "
-        "a classic NEC 110.10 trap. SpecRipple refuses to conflate AIC with SCCR, keeps both UNRESOLVED, and "
-        "drafts targeted RFIs awaiting human authorization.",
-        "Human Review — AIC vs. SCCR Trap & Targeted RFIs",
+        "In Human Review and RFIs, PO-103 omits its SCCR rating, and PO-105 cites a 65 kA breaker AIC rating "
+        "without assembly SCCR—a classic NEC 110.10 trap. SpecRipple refuses to conflate AIC with SCCR, keeps both "
+        "UNRESOLVED, and drafts targeted supplier RFIs.",
+        "In Human Review and R F Is, P O 103 omits its S C C R rating, and P O 105 cites a 65 kiloampere breaker "
+        "A I C rating without assembly S C C R, a classic NEC 110.10 trap. Spec Ripple refuses to conflate A I C with "
+        "S C C R, keeps both UNRESOLVED, and drafts targeted supplier R F Is.",
+        "Human Review — Safe Abstention & RFIs",
     ),
     (
         "08_recovery_pareto",
-        "To resolve PO-102, Recovery Intelligence runs OR-Tools CP-SAT jointly across procurement constraints and "
-        "CPM schedule precedence. It automatically rejects an unapproved 12,000 dollar safety-critical waiver and "
-        "an over-budget charter flight, then computes four exact Pareto-optimal recovery plans trading 145,000 to "
-        "250,000 dollars against 4 to 18 days of project delay. Because open RFIs remain on other packages, "
-        "readiness is honestly labeled as conditional partial recovery.",
-        "Recovery Intelligence — CP-SAT Cost-vs-Delay Pareto Frontier",
+        "To resolve PO-102, Recovery Intelligence runs OR-Tools CP-SAT across procurement constraints and CPM "
+        "precedence. It rejects an unapproved $12,000 safety waiver and over-budget charter, surfaces four "
+        "Pareto plans separating direct cost from daily delay penalty, and marks readiness as conditional partial.",
+        "To resolve P O 102, Recovery Intelligence runs OR-Tools C P SAT across procurement constraints and C P M "
+        "precedence. It rejects an unapproved 12,000 dollar safety waiver and over-budget charter, surfaces four "
+        "Pareto plans separating direct cost from daily delay penalty, and marks readiness as conditional partial.",
+        "Recovery Intelligence — CP-SAT Pareto Frontier",
     ),
     (
         "09_schedule_gantt",
-        "Schedule Intelligence compares the original baseline against the selected recovery plan. "
-        "We see the critical path flowing through Data Hall B switchgear delivery and commissioning, while feeder "
-        "breakers on PO-104 retain 29 days of float.",
-        "Schedule Intelligence — Critical Path vs. Float",
+        "Schedule Intelligence compares baseline dates against the selected plan, showing the critical path moving "
+        "through Hall B switchgear delivery while feeder breakers retain 29 days of float.",
+        "Schedule Intelligence compares baseline dates against the selected plan, showing the critical path moving "
+        "through Hall B switchgear delivery while feeder breakers retain 29 days of float.",
+        "Schedule Intelligence — Critical Path & Float",
     ),
     (
         "10_simulator",
-        "In the Counterfactual Simulator, a procurement manager can test what-if scenarios without altering any live "
-        "purchase order. Let us tighten constraints and re-run the real CP-SAT optimizer to see how the "
-        "recommended plan and completion day shift under hypothetical assumptions.",
-        "Counterfactual Simulator — Live Re-Optimization",
+        "In the Counterfactual Simulator, managers test budget caps or option removals live against the real CP-SAT "
+        "optimizer without altering production purchase orders.",
+        "In the Counterfactual Simulator, managers test budget caps or option removals live against the real C P SAT "
+        "optimizer without altering production purchase orders.",
+        "Counterfactual Simulator — What-If Optimization",
     ),
     (
         "11_certificate",
-        "From any completed assessment, SpecRipple exports a Procurement Change Decision Certificate in both PDF "
-        "and machine-readable JSON, recording material changes, preserved commitments, open RFIs, Pareto "
-        "trade-offs, document hashes, and clear decision-support disclaimers.",
-        "Procurement Change Decision Certificate (PDF & JSON)",
+        "From any run, SpecRipple exports a Procurement Change Decision Certificate in PDF and JSON documenting "
+        "material changes, preserved POs, open RFIs, Pareto plans, SHA-256 hashes, and advisory disclaimers.",
+        "From any run, Spec Ripple exports a Procurement Change Decision Certificate in P D F and JSON documenting "
+        "material changes, preserved P Os, open R F Is, Pareto plans, SHA-256 hashes, and advisory disclaimers.",
+        "Decision Certificate (PDF & JSON)",
     ),
     (
         "12_mcp_console",
-        "SpecRipple is built as an interoperable vertical specialist suite for Kaya's Amber agent. Our official "
-        "Python MCP server exposes nine typed tools over stdio, backed by persistent SQLite stage checkpoints and "
-        "verified by an independent Amber integration simulator.",
-        "Agent & MCP Console — Genuine Amber Interoperability",
+        "In Agent & MCP Console, SpecRipple dynamically introspects all nine registered MCP tools for Kaya's Amber "
+        "agent, backed by SQLite checkpoints and verified locally by our independent Amber stdio simulator.",
+        "In Agent and M C P Console, Spec Ripple dynamically introspects all nine registered M C P tools for Kaya's "
+        "Amber agent, backed by SQLite checkpoints and verified locally by our independent Amber simulator.",
+        "Agent & MCP Console — 9 Live MCP Tools",
     ),
     (
         "13_benchmarks",
-        "Finally, Benchmark Laboratory renders measured results from our frozen evaluation harness: "
-        "97.9 percent material change F1 and 100 percent verbatim evidence verification on held-out Test A, "
-        "100 percent cross-domain Test B accuracy, zero optimality gap across 25 multi-PO contention challenges, "
-        "and over 100x faster 520-commitment scaling — all running offline at zero external API cost. Thank you.",
-        "Benchmark Laboratory — Verified Accuracy, Calibration & Scale",
+        "Finally, Benchmark Lab reports frozen results: 98.8% compliance accuracy with zero false compliance on our "
+        "40-case final suite, 100% cross-domain Test B v2, 8 of 8 adversarial tests, 100% feasible CP-SAT across "
+        "mixed and contention suites, and 520 commitments in 2.5 seconds cold, 0.36 seconds warm—completely offline.",
+        "Finally, Benchmark Lab reports frozen results: 98.8 percent compliance accuracy with zero false compliance "
+        "on our 40-case final suite, 100 percent cross-domain Test B v2, 8 of 8 adversarial tests, 100 percent "
+        "feasible C P SAT across mixed and contention suites, and 520 commitments in 2.5 seconds cold, 0.36 seconds "
+        "warm, completely offline. Thank you.",
+        "Benchmark Lab — Final Verified Results",
     ),
 ]
 
@@ -148,13 +171,13 @@ def _synthesize_tts_segments(tts_dir: Path) -> list[tuple[str, str, str, Path, f
     ps_lines = [
         "Add-Type -AssemblyName System.Speech",
         "$synth = New-Object System.Speech.Synthesis.SpeechSynthesizer",
-        "$synth.Rate = 1",
+        "$synth.Rate = 0",
     ]
     wav_paths: list[Path] = []
-    for sid, text, _ in SCENES:
+    for sid, _srt_text, spoken_text, _cap in SCENES:
         wp = tts_dir / f"{sid}.wav"
         wav_paths.append(wp)
-        safe_txt = text.replace("—", ",").replace("–", " to ").replace('"', "'")
+        safe_txt = spoken_text.replace("—", ",").replace("–", " to ").replace('"', "'")
         ps_lines.append(f'$synth.SetOutputToWaveFile("{wp}")')
         ps_lines.append(f'$synth.Speak("{safe_txt}")')
     ps_lines.append("$synth.SetOutputToDefaultAudioDevice()")
@@ -167,10 +190,10 @@ def _synthesize_tts_segments(tts_dir: Path) -> list[tuple[str, str, str, Path, f
     )
 
     out: list[tuple[str, str, str, Path, float]] = []
-    for (sid, text, caption), wp in zip(SCENES, wav_paths):
+    for (sid, srt_text, _spoken, caption), wp in zip(SCENES, wav_paths):
         with wave.open(str(wp), "rb") as wf:
             dur = wf.getnframes() / float(wf.getframerate())
-        out.append((sid, text, caption, wp, dur))
+        out.append((sid, srt_text, caption, wp, dur))
     return out
 
 
@@ -230,10 +253,10 @@ def _perform_scene_action(page: Page, sid: str, url: str) -> None:
         page.wait_for_selector("text=Decision Certificate (PDF)", timeout=5000)
     elif sid == "12_mcp_console":
         page.locator("button.nav-btn:has-text('Agent & MCP Console')").click()
-        page.wait_for_selector("text=Amber Orchestrator Simulator", timeout=5000)
+        page.wait_for_selector("text=export_decision_certificate", timeout=5000)
     elif sid == "13_benchmarks":
         page.locator("button.nav-btn:has-text('Benchmark Lab')").click()
-        page.wait_for_selector("text=Test A Change F1", timeout=5000)
+        page.wait_for_selector("text=Final Frozen Acc", timeout=5000)
 
 
 def main() -> None:
@@ -261,7 +284,7 @@ def main() -> None:
         cursor = end_s + pad_sec
 
     (sub_dir / "VOICEOVER_NARRATION.txt").write_text("".join(narration_lines), encoding="utf-8")
-    srt_path = sub_dir / "SpecRipple_Demo_Walkthrough.srt"
+    srt_path = sub_dir / "SpecRipple_Final_Demo.srt"
     srt_path.write_text("\n".join(srt_blocks), encoding="utf-8")
 
     full_wav = work_dir / "narration_full.wav"
@@ -306,7 +329,7 @@ def main() -> None:
 
         webm_files = list(vid_dir.glob("*.webm"))
         assert webm_files, "Playwright video recording missing."
-        mp4_out = sub_dir / "SpecRipple_Demo_Walkthrough.mp4"
+        mp4_out = sub_dir / "SpecRipple_Final_Demo.mp4"
         ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
         subprocess.run(
             [

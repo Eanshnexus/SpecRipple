@@ -139,7 +139,7 @@ _CLAUSE_START_RE = re.compile(
 
 _QTY_RE = re.compile(
     r"([-+]?\d+(?:,\d{3})*(?:\.\d+)?)\s*"
-    r"(kAIC|kA|kVA|MVA|kV|kWth|kW|MW|tons?|TR|degC|degF|°C|°F|mins?|hrs?|cycles|Hz|Pa|kPa|dBA|V|A|%)"
+    r"(kAIC|kA|kVA|MVA|kVrms|kV|kWth|kW|MW|tons?|TR|degC|degF|°C|°F|mins?|hrs?|cycles|Hz|Pa|kPa|dB\(A\)|dBA|VDC|VAC|Amps|V|A|%)"
     r"(?=$|[\s\.,;:)\]])",
     re.IGNORECASE,
 )
@@ -204,22 +204,22 @@ def _identify_parameter(text: str) -> tuple[str, str, float]:
 
 def _infer_operator(text: str, default_op: str = ">=") -> str:
     lower = text.lower()
-    if "mandatory" in lower or "must include" in lower or "obligation: required" in lower:
+    if any(p in lower for p in ("mandatory", "must include", "obligation: required", "is required")):
         return "required"
-    if "optional" in lower or "may optionally omit" in lower or "discretionary" in lower:
+    if any(p in lower for p in ("optional", "may optionally omit", "discretionary", "not required")):
         return "optional"
-    if "not less than" in lower or "minimum" in lower or ">=" in lower:
+    if any(p in lower for p in ("not less than", "minimum", "at least", "must not fall below", "no less than", ">=")):
         return ">="
-    if "not exceed" in lower or "maximum" in lower or "<=" in lower:
+    if any(p in lower for p in ("not exceed", "maximum", "at most", "no greater than", "not more than", "<=")):
         return "<="
-    if "shall be" in lower or "nominal" in lower or " = " in lower:
+    if any(p in lower for p in ("shall be", "nominal", " = ")):
         return "=="
     return default_op
 
 
 def _infer_qualifiers(text: str) -> dict[str, Any]:
     quals: dict[str, Any] = {}
-    cyc = re.search(r"for\s+(\d+)\s+cycles", text, re.IGNORECASE)
+    cyc = re.search(r"(?:for\s+)?(\d+)[\s-]+cycles?", text, re.IGNORECASE)
     if cyc:
         quals["duration_cycles"] = int(cyc.group(1))
     for std in ("UL 1558", "IEEE C37.20.1", "UL 891", "UL 489", "NEC 110.10"):
@@ -262,21 +262,58 @@ def extract_requirements_from_document(
     req_counter = 0
 
     for page_num, page_text in pages:
+        # Merge multi-line wrapped clauses while preserving exact contiguous character spans in page_text.
+        blocks: list[tuple[str, int, int, str]] = []
         offset = 0
+        cur_lines: list[str] = []
+        cur_start = 0
+        cur_end = 0
+
+        def _is_non_clause_header(ln: str) -> bool:
+            if not ln or ln.startswith("PART ") or ln.startswith("SYNTHETIC "):
+                return True
+            if re.match(r"^Page\s+\d+$", ln, re.IGNORECASE):
+                return True
+            return any(
+                ln.startswith(pfx)
+                for pfx in ("1.01 ", "1.02 ", "3.01 ", "Project ", "Synthetic ")
+            )
+
+        def _is_clause_start(ln: str) -> bool:
+            return bool(
+                _CLAUSE_START_RE.match(ln) or re.match(r"^(?:Section|Clause|\[|ADD-|MEP-)", ln, re.IGNORECASE)
+            )
+
         for raw_line in page_text.splitlines(keepends=True):
             line = raw_line.strip()
             line_start = offset
             line_end = offset + len(raw_line.rstrip("\r\n"))
             offset += len(raw_line)
 
-            if not line or line.startswith("PART ") or line.startswith("SYNTHETIC "):
-                continue
-            # Skip boilerplate non-requirement notice lines
-            if any(line.startswith(pfx) for pfx in ("1.01 ", "1.02 ", "3.01 ", "Project Meridian", "Synthetic ")):
+            if _is_non_clause_header(line):
+                if cur_lines:
+                    raw_span = page_text[cur_start:cur_end].strip()
+                    blocks.append((" ".join(cur_lines), cur_start, cur_start + len(raw_span), raw_span))
+                    cur_lines = []
                 continue
 
+            if _is_clause_start(line):
+                if cur_lines:
+                    raw_span = page_text[cur_start:cur_end].strip()
+                    blocks.append((" ".join(cur_lines), cur_start, cur_start + len(raw_span), raw_span))
+                cur_lines = [line]
+                cur_start = line_start + (len(raw_line) - len(raw_line.lstrip()))
+                cur_end = line_end
+            elif cur_lines:
+                cur_lines.append(line)
+                cur_end = line_end
+
+        if cur_lines:
+            raw_span = page_text[cur_start:cur_end].strip()
+            blocks.append((" ".join(cur_lines), cur_start, cur_start + len(raw_span), raw_span))
+
+        for line, line_start, line_end, exact_quote in blocks:
             m_clause = _CLAUSE_START_RE.match(line)
-            # Also match ADD-2.1.5 / MEP-3.1.1 / [2.1.3] / Clause 2.1.3
             if not m_clause and not re.match(r"^(?:Section|Clause|\[|ADD-|MEP-)", line, re.IGNORECASE):
                 continue
 
@@ -290,7 +327,6 @@ def extract_requirements_from_document(
 
             param, semantic, conf = _identify_parameter(line)
             if param == "unknown_parameter":
-                # Still record unknown parameters safely? Only if it clearly states a numeric/obligation spec
                 if not _QTY_RE.search(line):
                     continue
 
@@ -314,7 +350,6 @@ def extract_requirements_from_document(
                     op = "in"
                 else:
                     qty_matches = list(_QTY_RE.finditer(line))
-                    # Avoid picking "30 cycles" as the main value if there is a primary electrical unit
                     chosen_m = None
                     for qm in qty_matches:
                         if qm.group(2).lower() not in ("cycle", "cycles"):
@@ -330,13 +365,15 @@ def extract_requirements_from_document(
                             canon_val = norm.canonical_value
                             canon_unit = norm.canonical_unit
 
-            # Locate exact quote substring inside page_text
-            q_start = page_text.find(line, max(0, line_start - 5))
+            # Locate exact verbatim span inside page_text (supports both single-line and wrapped multi-line clauses)
+            q_start = page_text.find(exact_quote, max(0, line_start - 5))
             if q_start >= 0:
-                q_end = q_start + len(line)
+                q_end = q_start + len(exact_quote)
+                quote_str = exact_quote
             else:
                 q_start = line_start
                 q_end = line_end
+                quote_str = exact_quote
 
             req_counter += 1
             ev = EvidenceItem(
@@ -346,7 +383,7 @@ def extract_requirements_from_document(
                 page=page_num,
                 char_start=q_start,
                 char_end=q_end,
-                quote=line,
+                quote=quote_str,
                 role="extracted_requirement",
                 document_hash=doc_hash,
                 extraction_method="pymupdf_clause_parser",
