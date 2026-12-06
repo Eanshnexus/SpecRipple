@@ -65,6 +65,14 @@ class RecoveryIntelligenceOutput(BaseModel):
 
     project_id: str
     status: Literal["OPTIMAL", "FEASIBLE", "INFEASIBLE", "NO_ACTION_REQUIRED", "UNRESOLVED_BLOCKED"]
+    readiness_status: Literal[
+        "FULL_RECOVERY_READY",
+        "CONDITIONAL_PARTIAL_RECOVERY",
+        "BLOCKED_BY_UNRESOLVED",
+        "INFEASIBLE",
+        "NO_ACTION_REQUIRED",
+    ] = "FULL_RECOVERY_READY"
+    partial_recovery: bool = False
     optimality_proven: bool = False
     solver_name: str = "PuLP_CBC"
     solver_runtime_ms: float = 0.0

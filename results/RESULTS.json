@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-06T06:55:17Z",
-  "implementation_version": "0.1.0",
+  "timestamp": "2026-12-06T12:29:55Z",
+  "implementation_version": "0.2.0",
   "hardware": {
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.13.15",
@@ -12,46 +12,62 @@
     "val_calibration_n": 40,
     "test_a_n": 40,
     "test_b_n": 20,
+    "test_b_v2_n": 20,
     "fresh_seed_n": 15,
+    "opt_challenge_n": 25,
+    "adversarial_n": 4,
     "scale_commitments": 520
   },
   "test_a_metrics": {
     "name": "Full SpecRipple ECMR (Test A)",
     "n_scenarios": 40,
+    "n_commitments": 160,
+    "n_findings": 535,
     "material_change_precision": 1.0,
     "material_change_recall": 0.9583,
     "material_change_f1": 0.9787,
     "equivalent_rewrite_detection": 1.0,
     "three_state_accuracy": 0.9688,
+    "three_state_ci95": [
+      0.9289,
+      0.9866
+    ],
     "violation_precision": 1.0,
     "violation_recall": 1.0,
     "violation_f1": 1.0,
     "unresolved_precision": 0.8889,
     "unresolved_recall": 1.0,
     "false_alarm_rate": 0.0625,
-    "evidence_verbatim_rate": 0.9492,
-    "evidence_normalized_rate": 0.9492,
+    "evidence_verbatim_rate": 1.0,
+    "evidence_normalized_rate": 1.0,
+    "evidence_invalid_rate": 0.0,
     "feasible_discovery_rate": 1.0,
     "recovery_optimality_gap_pct": 0.0,
     "hard_constraint_violation_rate": 0.0,
     "pareto_correctness_rate": 1.0,
     "latency_ms": {
-      "mean": 432.78,
-      "p50": 417.25,
-      "p95": 541.91,
-      "delta_mean": 40.34,
-      "impact_mean": 106.33,
-      "recovery_mean": 74.42
+      "mean": 465.13,
+      "p50": 282.05,
+      "p95": 1126.1,
+      "delta_mean": 105.31,
+      "impact_mean": 41.4,
+      "recovery_mean": 121.0
     }
   },
   "test_b_metrics": {
-    "name": "Full SpecRipple ECMR (Test B MEP)",
+    "name": "Test B Original MEP (n=20)",
     "n_scenarios": 20,
+    "n_commitments": 80,
+    "n_findings": 80,
     "material_change_precision": 1.0,
     "material_change_recall": 1.0,
     "material_change_f1": 1.0,
     "equivalent_rewrite_detection": 1.0,
-    "three_state_accuracy": 0.75,
+    "three_state_accuracy": 1.0,
+    "three_state_ci95": [
+      0.9542,
+      1.0
+    ],
     "violation_precision": 1.0,
     "violation_recall": 1.0,
     "violation_f1": 1.0,
@@ -60,72 +76,192 @@
     "false_alarm_rate": 0.0,
     "evidence_verbatim_rate": 1.0,
     "evidence_normalized_rate": 1.0,
+    "evidence_invalid_rate": 0.0,
     "feasible_discovery_rate": 1.0,
     "recovery_optimality_gap_pct": 0.0,
     "hard_constraint_violation_rate": 0.0,
     "pareto_correctness_rate": 1.0,
     "latency_ms": {
-      "mean": 302.8,
-      "p50": 302.44,
-      "p95": 342.83,
-      "delta_mean": 31.09,
-      "impact_mean": 36.43,
-      "recovery_mean": 15.77
+      "mean": 274.77,
+      "p50": 213.32,
+      "p95": 513.92,
+      "delta_mean": 89.55,
+      "impact_mean": 10.51,
+      "recovery_mean": 27.78
+    }
+  },
+  "test_b_v2_metrics": {
+    "name": "Test B v2 Untouched Cross-Domain (n=20)",
+    "n_scenarios": 20,
+    "n_commitments": 80,
+    "n_findings": 120,
+    "material_change_precision": 1.0,
+    "material_change_recall": 1.0,
+    "material_change_f1": 1.0,
+    "equivalent_rewrite_detection": 1.0,
+    "three_state_accuracy": 1.0,
+    "three_state_ci95": [
+      0.9542,
+      1.0
+    ],
+    "violation_precision": 1.0,
+    "violation_recall": 1.0,
+    "violation_f1": 1.0,
+    "unresolved_precision": 1.0,
+    "unresolved_recall": 1.0,
+    "false_alarm_rate": 0.0,
+    "evidence_verbatim_rate": 1.0,
+    "evidence_normalized_rate": 1.0,
+    "evidence_invalid_rate": 0.0,
+    "feasible_discovery_rate": 1.0,
+    "recovery_optimality_gap_pct": 0.0,
+    "hard_constraint_violation_rate": 0.0,
+    "pareto_correctness_rate": 1.0,
+    "latency_ms": {
+      "mean": 458.78,
+      "p50": 247.47,
+      "p95": 1230.54,
+      "delta_mean": 105.23,
+      "impact_mean": 41.93,
+      "recovery_mean": 65.77
     }
   },
   "fresh_seed_metrics": {
     "name": "Fresh-Seed Untouched Evaluation (n=15)",
     "n_scenarios": 15,
+    "n_commitments": 60,
+    "n_findings": 201,
     "material_change_precision": 1.0,
-    "material_change_recall": 0.9333,
-    "material_change_f1": 0.9655,
+    "material_change_recall": 0.9556,
+    "material_change_f1": 0.9773,
     "equivalent_rewrite_detection": 1.0,
-    "three_state_accuracy": 0.95,
+    "three_state_accuracy": 0.9667,
+    "three_state_ci95": [
+      0.8864,
+      0.9908
+    ],
     "violation_precision": 1.0,
     "violation_recall": 1.0,
     "violation_f1": 1.0,
-    "unresolved_precision": 0.8333,
+    "unresolved_precision": 0.8824,
     "unresolved_recall": 1.0,
-    "false_alarm_rate": 0.1,
-    "evidence_verbatim_rate": 0.9211,
-    "evidence_normalized_rate": 0.9211,
+    "false_alarm_rate": 0.0667,
+    "evidence_verbatim_rate": 1.0,
+    "evidence_normalized_rate": 1.0,
+    "evidence_invalid_rate": 0.0,
     "feasible_discovery_rate": 1.0,
     "recovery_optimality_gap_pct": 0.0,
     "hard_constraint_violation_rate": 0.0,
     "pareto_correctness_rate": 1.0,
     "latency_ms": {
-      "mean": 307.42,
-      "p50": 293.61,
-      "p95": 358.59,
-      "delta_mean": 37.6,
-      "impact_mean": 101.55,
-      "recovery_mean": 69.02
+      "mean": 966.23,
+      "p50": 998.53,
+      "p95": 1761.38,
+      "delta_mean": 219.6,
+      "impact_mean": 59.36,
+      "recovery_mean": 445.33
     }
   },
-  "calibration": {
-    "brier_score": 0.1246,
-    "ece": 0.0176,
-    "bins": [
+  "adversarial_suite": {
+    "total_fixtures": 4,
+    "passed": 4,
+    "pass_rate": 1.0,
+    "details": [
       {
-        "bin_low": 0.2,
-        "bin_high": 0.4,
-        "count": 15,
-        "mean_confidence": 0.3638,
-        "empirical_accuracy": 0.3333
+        "fixture": "adv_01_scoping_negative_aic_units",
+        "passed": true,
+        "observed": {
+          "PO-1": "SATISFIED",
+          "PO-2": "VIOLATED",
+          "PO-3": "UNRESOLVED",
+          "PO-4": "SATISFIED"
+        }
       },
+      {
+        "fixture": "adv_02_tamper_invalidation_and_fake_quote",
+        "passed": true
+      },
+      {
+        "fixture": "adv_03_incomplete_recovery_infeasible",
+        "passed": true,
+        "status": "INFEASIBLE"
+      },
+      {
+        "fixture": "adv_04_unseen_param_safe_abstention",
+        "passed": true
+      }
+    ]
+  },
+  "optimization_challenge": {
+    "n_cases": 25,
+    "brute_force_mean_impact_cents": 46791696.84,
+    "solvers": [
+      {
+        "name": "greedy_cheapest",
+        "feasibility_rate": 0.0,
+        "constraint_violation_rate": 1.0,
+        "mean_direct_cost_cents": null,
+        "mean_delay_days": null,
+        "mean_total_impact_cents": null,
+        "mean_optimality_gap_pct": null,
+        "mean_runtime_ms": 0.02
+      },
+      {
+        "name": "greedy_min_delay",
+        "feasibility_rate": 0.0,
+        "constraint_violation_rate": 1.0,
+        "mean_direct_cost_cents": null,
+        "mean_delay_days": null,
+        "mean_total_impact_cents": null,
+        "mean_optimality_gap_pct": null,
+        "mean_runtime_ms": 0.02
+      },
+      {
+        "name": "coordinated_heuristic",
+        "feasibility_rate": 0.2,
+        "constraint_violation_rate": 0.8,
+        "mean_direct_cost_cents": 27798300.6,
+        "mean_delay_days": 5.0,
+        "mean_total_impact_cents": 44798300.6,
+        "mean_optimality_gap_pct": 0.0,
+        "mean_runtime_ms": 0.07
+      },
+      {
+        "name": "specripple_cpsat",
+        "feasibility_rate": 1.0,
+        "constraint_violation_rate": 0.0,
+        "mean_direct_cost_cents": 23391696.84,
+        "mean_delay_days": 7.16,
+        "mean_total_impact_cents": 46791696.84,
+        "mean_optimality_gap_pct": 0.0,
+        "mean_runtime_ms": 129.46
+      }
+    ]
+  },
+  "calibration": {
+    "brier_score": 0.1748,
+    "ece": 0.0145,
+    "bins": [
       {
         "bin_low": 0.4,
         "bin_high": 0.6,
-        "count": 15,
-        "mean_confidence": 0.4752,
+        "count": 30,
+        "mean_confidence": 0.4216,
         "empirical_accuracy": 0.3333
+      },
+      {
+        "bin_low": 0.6,
+        "bin_high": 0.8,
+        "count": 465,
+        "mean_confidence": 0.7563,
+        "empirical_accuracy": 0.7527
       },
       {
         "bin_low": 0.8,
         "bin_high": 1.0,
-        "count": 265,
-        "mean_confidence": 0.8581,
-        "empirical_accuracy": 0.8679
+        "count": 40,
+        "mean_confidence": 0.9143,
+        "empirical_accuracy": 1.0
       }
     ]
   },
@@ -133,8 +269,9 @@
     {
       "name": "B0 \u2014 Text-Only Diff",
       "material_change_f1": 0.4248,
-      "three_state_accuracy": 0.0,
-      "false_alarm_rate": 1.0
+      "three_state_accuracy": null,
+      "false_alarm_rate": null,
+      "note": "Text-diff does not perform commitment compliance classification (N/A)."
     },
     {
       "name": "B1 \u2014 Propagate Everything",
@@ -145,30 +282,37 @@
     {
       "name": "B2 \u2014 Rule-Only (No Semantic)",
       "n_scenarios": 40,
+      "n_commitments": 160,
+      "n_findings": 655,
       "material_change_precision": 0.7419,
       "material_change_recall": 0.9583,
       "material_change_f1": 0.8364,
       "equivalent_rewrite_detection": 0.5,
       "three_state_accuracy": 0.9688,
+      "three_state_ci95": [
+        0.9289,
+        0.9866
+      ],
       "violation_precision": 1.0,
       "violation_recall": 1.0,
       "violation_f1": 1.0,
       "unresolved_precision": 0.8889,
       "unresolved_recall": 1.0,
       "false_alarm_rate": 0.0625,
-      "evidence_verbatim_rate": 0.972,
-      "evidence_normalized_rate": 0.972,
+      "evidence_verbatim_rate": 1.0,
+      "evidence_normalized_rate": 1.0,
+      "evidence_invalid_rate": 0.0,
       "feasible_discovery_rate": 1.0,
       "recovery_optimality_gap_pct": 0.0,
       "hard_constraint_violation_rate": 0.0,
       "pareto_correctness_rate": 1.0,
       "latency_ms": {
-        "mean": 368.11,
-        "p50": 361.44,
-        "p95": 454.7,
-        "delta_mean": 29.91,
-        "impact_mean": 188.7,
-        "recovery_mean": 69.83
+        "mean": 318.55,
+        "p50": 240.52,
+        "p95": 733.16,
+        "delta_mean": 37.22,
+        "impact_mean": 25.16,
+        "recovery_mean": 119.71
       }
     },
     {
@@ -181,30 +325,37 @@
     {
       "name": "Full SpecRipple ECMR (Test A)",
       "n_scenarios": 40,
+      "n_commitments": 160,
+      "n_findings": 535,
       "material_change_precision": 1.0,
       "material_change_recall": 0.9583,
       "material_change_f1": 0.9787,
       "equivalent_rewrite_detection": 1.0,
       "three_state_accuracy": 0.9688,
+      "three_state_ci95": [
+        0.9289,
+        0.9866
+      ],
       "violation_precision": 1.0,
       "violation_recall": 1.0,
       "violation_f1": 1.0,
       "unresolved_precision": 0.8889,
       "unresolved_recall": 1.0,
       "false_alarm_rate": 0.0625,
-      "evidence_verbatim_rate": 0.9492,
-      "evidence_normalized_rate": 0.9492,
+      "evidence_verbatim_rate": 1.0,
+      "evidence_normalized_rate": 1.0,
+      "evidence_invalid_rate": 0.0,
       "feasible_discovery_rate": 1.0,
       "recovery_optimality_gap_pct": 0.0,
       "hard_constraint_violation_rate": 0.0,
       "pareto_correctness_rate": 1.0,
       "latency_ms": {
-        "mean": 432.78,
-        "p50": 417.25,
-        "p95": 541.91,
-        "delta_mean": 40.34,
-        "impact_mean": 106.33,
-        "recovery_mean": 74.42
+        "mean": 465.13,
+        "p50": 282.05,
+        "p95": 1126.1,
+        "delta_mean": 105.31,
+        "impact_mean": 41.4,
+        "recovery_mean": 121.0
       }
     }
   ],
@@ -212,175 +363,217 @@
     {
       "name": "Full SpecRipple ECMR (Test A)",
       "n_scenarios": 40,
+      "n_commitments": 160,
+      "n_findings": 535,
       "material_change_precision": 1.0,
       "material_change_recall": 0.9583,
       "material_change_f1": 0.9787,
       "equivalent_rewrite_detection": 1.0,
       "three_state_accuracy": 0.9688,
+      "three_state_ci95": [
+        0.9289,
+        0.9866
+      ],
       "violation_precision": 1.0,
       "violation_recall": 1.0,
       "violation_f1": 1.0,
       "unresolved_precision": 0.8889,
       "unresolved_recall": 1.0,
       "false_alarm_rate": 0.0625,
-      "evidence_verbatim_rate": 0.9492,
-      "evidence_normalized_rate": 0.9492,
+      "evidence_verbatim_rate": 1.0,
+      "evidence_normalized_rate": 1.0,
+      "evidence_invalid_rate": 0.0,
       "feasible_discovery_rate": 1.0,
       "recovery_optimality_gap_pct": 0.0,
       "hard_constraint_violation_rate": 0.0,
       "pareto_correctness_rate": 1.0,
       "latency_ms": {
-        "mean": 432.78,
-        "p50": 417.25,
-        "p95": 541.91,
-        "delta_mean": 40.34,
-        "impact_mean": 106.33,
-        "recovery_mean": 74.42
+        "mean": 465.13,
+        "p50": 282.05,
+        "p95": 1126.1,
+        "delta_mean": 105.31,
+        "impact_mean": 41.4,
+        "recovery_mean": 121.0
       }
     },
     {
       "name": "- Unit Normalization",
       "n_scenarios": 40,
+      "n_commitments": 160,
+      "n_findings": 535,
       "material_change_precision": 0.5897,
       "material_change_recall": 0.9583,
       "material_change_f1": 0.7302,
       "equivalent_rewrite_detection": 0.0,
       "three_state_accuracy": 0.9688,
+      "three_state_ci95": [
+        0.9289,
+        0.9866
+      ],
       "violation_precision": 1.0,
       "violation_recall": 1.0,
       "violation_f1": 1.0,
       "unresolved_precision": 0.8889,
       "unresolved_recall": 1.0,
       "false_alarm_rate": 0.0625,
-      "evidence_verbatim_rate": 0.972,
-      "evidence_normalized_rate": 0.972,
+      "evidence_verbatim_rate": 1.0,
+      "evidence_normalized_rate": 1.0,
+      "evidence_invalid_rate": 0.0,
       "feasible_discovery_rate": 1.0,
       "recovery_optimality_gap_pct": 0.0,
       "hard_constraint_violation_rate": 0.0,
       "pareto_correctness_rate": 1.0,
       "latency_ms": {
-        "mean": 389.42,
-        "p50": 374.29,
-        "p95": 472.81,
-        "delta_mean": 38.54,
-        "impact_mean": 193.22,
-        "recovery_mean": 77.46
+        "mean": 331.16,
+        "p50": 234.19,
+        "p95": 585.2,
+        "delta_mean": 68.81,
+        "impact_mean": 17.97,
+        "recovery_mean": 134.07
       }
     },
     {
       "name": "- Semantic Alignment",
       "n_scenarios": 40,
+      "n_commitments": 160,
+      "n_findings": 655,
       "material_change_precision": 0.7419,
       "material_change_recall": 0.9583,
       "material_change_f1": 0.8364,
       "equivalent_rewrite_detection": 0.5,
       "three_state_accuracy": 0.9688,
+      "three_state_ci95": [
+        0.9289,
+        0.9866
+      ],
       "violation_precision": 1.0,
       "violation_recall": 1.0,
       "violation_f1": 1.0,
       "unresolved_precision": 0.8889,
       "unresolved_recall": 1.0,
       "false_alarm_rate": 0.0625,
-      "evidence_verbatim_rate": 0.972,
-      "evidence_normalized_rate": 0.972,
+      "evidence_verbatim_rate": 1.0,
+      "evidence_normalized_rate": 1.0,
+      "evidence_invalid_rate": 0.0,
       "feasible_discovery_rate": 1.0,
       "recovery_optimality_gap_pct": 0.0,
       "hard_constraint_violation_rate": 0.0,
       "pareto_correctness_rate": 1.0,
       "latency_ms": {
-        "mean": 374.06,
-        "p50": 363.15,
-        "p95": 451.64,
-        "delta_mean": 30.32,
-        "impact_mean": 191.53,
-        "recovery_mean": 72.17
+        "mean": 319.24,
+        "p50": 254.82,
+        "p95": 636.74,
+        "delta_mean": 34.51,
+        "impact_mean": 19.84,
+        "recovery_mean": 130.92
       }
     },
     {
       "name": "- Evidence Gating",
       "n_scenarios": 40,
+      "n_commitments": 160,
+      "n_findings": 535,
       "material_change_precision": 1.0,
       "material_change_recall": 0.9583,
       "material_change_f1": 0.9787,
       "equivalent_rewrite_detection": 1.0,
       "three_state_accuracy": 0.9688,
+      "three_state_ci95": [
+        0.9289,
+        0.9866
+      ],
       "violation_precision": 1.0,
       "violation_recall": 1.0,
       "violation_f1": 1.0,
       "unresolved_precision": 0.8889,
       "unresolved_recall": 1.0,
       "false_alarm_rate": 0.0625,
-      "evidence_verbatim_rate": 0.9492,
-      "evidence_normalized_rate": 0.9492,
+      "evidence_verbatim_rate": 1.0,
+      "evidence_normalized_rate": 1.0,
+      "evidence_invalid_rate": 0.0,
       "feasible_discovery_rate": 1.0,
       "recovery_optimality_gap_pct": 0.0,
       "hard_constraint_violation_rate": 0.0,
       "pareto_correctness_rate": 1.0,
       "latency_ms": {
-        "mean": 310.85,
-        "p50": 298.49,
-        "p95": 376.76,
-        "delta_mean": 40.33,
-        "impact_mean": 113.13,
-        "recovery_mean": 73.34
+        "mean": 405.3,
+        "p50": 289.87,
+        "p95": 877.11,
+        "delta_mean": 89.72,
+        "impact_mean": 48.09,
+        "recovery_mean": 157.32
       }
     },
     {
       "name": "- Document Precedence",
       "n_scenarios": 40,
+      "n_commitments": 160,
+      "n_findings": 535,
       "material_change_precision": 1.0,
       "material_change_recall": 0.6667,
       "material_change_f1": 0.8,
       "equivalent_rewrite_detection": 1.0,
       "three_state_accuracy": 0.75,
+      "three_state_ci95": [
+        0.6776,
+        0.8107
+      ],
       "violation_precision": 1.0,
       "violation_recall": 1.0,
       "violation_f1": 1.0,
       "unresolved_precision": 0.5,
       "unresolved_recall": 1.0,
       "false_alarm_rate": 0.5,
-      "evidence_verbatim_rate": 0.9492,
-      "evidence_normalized_rate": 0.9492,
+      "evidence_verbatim_rate": 1.0,
+      "evidence_normalized_rate": 1.0,
+      "evidence_invalid_rate": 0.0,
       "feasible_discovery_rate": 1.0,
       "recovery_optimality_gap_pct": 0.0,
       "hard_constraint_violation_rate": 0.0,
       "pareto_correctness_rate": 1.0,
       "latency_ms": {
-        "mean": 419.6,
-        "p50": 386.62,
-        "p95": 589.99,
-        "delta_mean": 52.77,
-        "impact_mean": 174.57,
-        "recovery_mean": 80.58
+        "mean": 469.7,
+        "p50": 324.63,
+        "p95": 1105.49,
+        "delta_mean": 77.51,
+        "impact_mean": 41.12,
+        "recovery_mean": 205.89
       }
     },
     {
       "name": "- Compound Logic",
       "n_scenarios": 40,
+      "n_commitments": 160,
+      "n_findings": 535,
       "material_change_precision": 1.0,
       "material_change_recall": 0.9583,
       "material_change_f1": 0.9787,
       "equivalent_rewrite_detection": 1.0,
       "three_state_accuracy": 0.9688,
+      "three_state_ci95": [
+        0.9289,
+        0.9866
+      ],
       "violation_precision": 1.0,
       "violation_recall": 1.0,
       "violation_f1": 1.0,
       "unresolved_precision": 0.8889,
       "unresolved_recall": 1.0,
       "false_alarm_rate": 0.0625,
-      "evidence_verbatim_rate": 0.9492,
-      "evidence_normalized_rate": 0.9492,
+      "evidence_verbatim_rate": 1.0,
+      "evidence_normalized_rate": 1.0,
+      "evidence_invalid_rate": 0.0,
       "feasible_discovery_rate": 1.0,
       "recovery_optimality_gap_pct": 0.0,
       "hard_constraint_violation_rate": 0.0,
       "pareto_correctness_rate": 1.0,
       "latency_ms": {
-        "mean": 395.58,
-        "p50": 394.61,
-        "p95": 479.9,
-        "delta_mean": 55.95,
-        "impact_mean": 138.85,
-        "recovery_mean": 84.92
+        "mean": 438.6,
+        "p50": 285.04,
+        "p95": 1256.1,
+        "delta_mean": 88.7,
+        "impact_mean": 19.71,
+        "recovery_mean": 139.81
       }
     },
     {
@@ -399,12 +592,115 @@
   "scale_test": {
     "project_id": "scale-520-dc",
     "num_commitments": 520,
-    "ingest_ms": 10033.6,
-    "delta_ms": 79.8,
-    "impact_ms": 99898.95,
-    "recovery_ms": 6.66,
-    "end_to_end_ms": 110019.03,
-    "peak_memory_mb": 19.94,
+    "ingest_ms": 1799.02,
+    "delta_ms": 232.12,
+    "impact_ms": 3196.61,
+    "recovery_ms": 17.78,
+    "end_to_end_ms": 5245.55,
+    "warm_end_to_end_ms": 832.02,
+    "peak_memory_mb": 26.4,
     "three_state_accuracy": 1.0
-  }
+  },
+  "scale_curve": [
+    {
+      "num_commitments": 50,
+      "cold_ms": {
+        "ingest": 1184.92,
+        "delta": 408.07,
+        "impact": 322.26,
+        "recovery": 7.75,
+        "total": 1923.02
+      },
+      "warm_ms": {
+        "ingest": 138.37,
+        "delta": 180.3,
+        "impact": 814.31,
+        "recovery": 1.51,
+        "total": 1134.5
+      },
+      "peak_memory_mb": 2.76,
+      "three_state_accuracy": 1.0,
+      "evidence_verbatim_rate": 1.0
+    },
+    {
+      "num_commitments": 100,
+      "cold_ms": {
+        "ingest": 373.94,
+        "delta": 798.17,
+        "impact": 826.89,
+        "recovery": 7.93,
+        "total": 2006.96
+      },
+      "warm_ms": {
+        "ingest": 149.48,
+        "delta": 47.74,
+        "impact": 86.38,
+        "recovery": 2.82,
+        "total": 286.43
+      },
+      "peak_memory_mb": 5.27,
+      "three_state_accuracy": 1.0,
+      "evidence_verbatim_rate": 1.0
+    },
+    {
+      "num_commitments": 250,
+      "cold_ms": {
+        "ingest": 2438.26,
+        "delta": 251.27,
+        "impact": 2061.92,
+        "recovery": 13.04,
+        "total": 4764.52
+      },
+      "warm_ms": {
+        "ingest": 1534.77,
+        "delta": 61.41,
+        "impact": 242.43,
+        "recovery": 3.85,
+        "total": 1842.46
+      },
+      "peak_memory_mb": 15.34,
+      "three_state_accuracy": 0.996,
+      "evidence_verbatim_rate": 1.0
+    },
+    {
+      "num_commitments": 520,
+      "cold_ms": {
+        "ingest": 1799.02,
+        "delta": 232.12,
+        "impact": 3196.61,
+        "recovery": 17.78,
+        "total": 5245.55
+      },
+      "warm_ms": {
+        "ingest": 229.95,
+        "delta": 50.1,
+        "impact": 549.85,
+        "recovery": 2.11,
+        "total": 832.02
+      },
+      "peak_memory_mb": 26.4,
+      "three_state_accuracy": 1.0,
+      "evidence_verbatim_rate": 1.0
+    },
+    {
+      "num_commitments": 1000,
+      "cold_ms": {
+        "ingest": 5735.21,
+        "delta": 351.58,
+        "impact": 6372.63,
+        "recovery": 7.66,
+        "total": 12467.1
+      },
+      "warm_ms": {
+        "ingest": 268.5,
+        "delta": 99.21,
+        "impact": 1409.45,
+        "recovery": 7.32,
+        "total": 1784.49
+      },
+      "peak_memory_mb": 50.51,
+      "three_state_accuracy": 1.0,
+      "evidence_verbatim_rate": 1.0
+    }
+  ]
 }

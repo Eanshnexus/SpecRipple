@@ -40,6 +40,8 @@ def run_recovery_intelligence(
         return RecoveryIntelligenceOutput(
             project_id=bundle.project_id,
             status="UNRESOLVED_BLOCKED",
+            readiness_status="BLOCKED_BY_UNRESOLVED",
+            partial_recovery=False,
             optimality_proven=False,
             solver_name="OR-Tools_CP-SAT",
             solver_runtime_ms=round((time.perf_counter() - t0) * 1000.0, 2),
@@ -88,9 +90,25 @@ def run_recovery_intelligence(
         else bundle.daily_delay_cost_cents
     )
 
+    has_unresolved = len(unresolved_blockers) > 0
+    if solver_out.status == "INFEASIBLE":
+        readiness = "INFEASIBLE"
+        is_partial = False
+    elif solver_out.status == "NO_ACTION_REQUIRED":
+        readiness = "BLOCKED_BY_UNRESOLVED" if has_unresolved else "NO_ACTION_REQUIRED"
+        is_partial = has_unresolved
+    elif has_unresolved:
+        readiness = "CONDITIONAL_PARTIAL_RECOVERY"
+        is_partial = True
+    else:
+        readiness = "FULL_RECOVERY_READY"
+        is_partial = False
+
     return RecoveryIntelligenceOutput(
         project_id=bundle.project_id,
         status=solver_out.status,  # type: ignore[arg-type]
+        readiness_status=readiness,  # type: ignore[arg-type]
+        partial_recovery=is_partial,
         optimality_proven=solver_out.optimality_proven,
         solver_name=solver_out.solver_name,
         solver_runtime_ms=solver_out.solver_runtime_ms,

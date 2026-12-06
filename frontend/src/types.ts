@@ -213,6 +213,8 @@ export interface RejectedOption {
 export interface RecoveryOutput {
   project_id: string;
   status: string;
+  readiness_status?: string;
+  partial_recovery?: boolean;
   optimality_proven: boolean;
   solver_name: string;
   solver_runtime_ms: number;

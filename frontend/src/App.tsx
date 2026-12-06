@@ -179,6 +179,24 @@ export function App() {
             )}
           </div>
           <div className="topbar-right">
+            {bundle && (
+              <>
+                <a
+                  className="btn"
+                  href={`/api/projects/${encodeURIComponent(bundle.project_id)}/certificate.pdf`}
+                  download
+                >
+                  Decision Certificate (PDF)
+                </a>
+                <a
+                  className="btn"
+                  href={`/api/projects/${encodeURIComponent(bundle.project_id)}/certificate.json`}
+                  download
+                >
+                  JSON
+                </a>
+              </>
+            )}
             <button
               className="btn btn-primary"
               disabled={loading}
@@ -252,11 +270,34 @@ export function App() {
                     </div>
                   </div>
                 </div>
+
+                <div
+                  className={`callout-banner ${recovery.partial_recovery ? "callout-hypothetical" : ""}`}
+                  style={{ marginTop: 12 }}
+                >
+                  <strong>Operational Assessment Summary:</strong> Detected{" "}
+                  <strong>{delta.summary.material ?? 0}</strong> material change(s) and filtered{" "}
+                  <strong>{delta.summary.equivalent_rewrite ?? 0}</strong> equivalent rewrite(s).{" "}
+                  <strong>{impact.summary.satisfied_commitments ?? 0}</strong> commitment(s) are safely preserved,{" "}
+                  <strong>{impact.summary.violated_commitments ?? 0}</strong> violated commitment(s) require corrective
+                  action, and <strong>{impact.summary.unresolved_commitments ?? 0}</strong> commitment(s) remain{" "}
+                  <span className="mono">UNRESOLVED</span> pending {impact.rfi_drafts.length} targeted RFI(s).{" "}
+                  {recovery.partial_recovery
+                    ? "Recovery readiness is CONDITIONAL / PARTIAL until open RFIs are resolved."
+                    : ""}
+                </div>
               </div>
 
               <div className="panel">
                 <div className="panel-header">
-                  <h2 className="panel-title">Commitment Compliance Matrix (3-State Selective Propagation)</h2>
+                  <div>
+                    <h2 className="panel-title">Commitment Compliance Matrix (3-State Selective Propagation)</h2>
+                    <div style={{ fontSize: 11.5, color: "var(--ink-secondary)" }}>
+                      Confidence estimates decision correctness from source completeness, alignment &amp; SHA-256
+                      verification. High confidence in <span className="mono">UNRESOLVED</span> indicates certainty that
+                      evidence is missing—not compliance.
+                    </div>
+                  </div>
                 </div>
                 <table className="data-table">
                   <thead>
@@ -297,8 +338,8 @@ export function App() {
                         </td>
                         <td>
                           {ev.procurement_amendment_required && <span className="badge badge-red">AMEND PO</span>}{" "}
-                          {ev.revalidation_required && <span className="badge badge-blue">REVALIDATE</span>}{" "}
-                          {ev.human_review_required && <span className="badge badge-amber">RFI / REVIEW</span>}
+                          {ev.revalidation_required && <span className="badge badge-blue">REVALIDATE (ADMIN)</span>}{" "}
+                          {ev.finding.escalate && <span className="badge badge-amber">RFI NEEDED</span>}
                         </td>
                         <td className="mono">
                           {ev.finding.confidence !== null ? `${(ev.finding.confidence * 100).toFixed(0)}%` : "—"} (

@@ -22,6 +22,7 @@ class EvidenceItem(BaseModel):
     role: str = "supporting_evidence"
     document_hash: str
     extraction_method: str = "deterministic_parser"
+    claimed_value: float | str | bool | None = None
 
 
 class EvidenceValidationResult(BaseModel):

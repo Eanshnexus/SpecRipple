@@ -1,11 +1,13 @@
-"""Independent evaluation metrics, baselines (B0-B4), ablations, calibration, and fresh-seed runner."""
+"""Independent evaluation metrics, baselines (B0-B4), ablations, calibration, and scale runner."""
 
 from __future__ import annotations
 
 import difflib
 import json
+import math
 import os
 import platform
+import shutil
 import time
 import tracemalloc
 from pathlib import Path
@@ -19,12 +21,26 @@ from specripple.agents.recovery import run_recovery_intelligence
 from specripple.confidence.calibrator import ConfidenceCalibrator, compute_calibration_metrics
 from specripple.datagen.renderers import render_world_to_disk
 from specripple.datagen.world import generate_truth_world
+from specripple.eval.adversarial import build_and_eval_untouched_test_b_v2, run_independent_adversarial_suite
+from specripple.eval.opt_challenge import evaluate_optimization_challenge
 from specripple.extraction.spec_parser import read_document_pages
 from specripple.ingestion.loader import ingest_project_directory
+from specripple.ingestion.snapshot import GLOBAL_SNAPSHOT_STORE
 
 
 def _load_gt(gt_root: Path, split: str, project_id: str) -> dict[str, Any]:
-    return json.loads((gt_root / split / f"{project_id}.json").read_text(encoding="utf-8"))
+    raw: dict[str, Any] = json.loads((gt_root / split / f"{project_id}.json").read_text(encoding="utf-8"))
+    return raw
+
+
+def _wilson_ci(k: int, n: int, z: float = 1.96) -> tuple[float, float] | None:
+    if n <= 0:
+        return None
+    p = k / n
+    denom = 1.0 + z * z / n
+    center = (p + z * z / (2 * n)) / denom
+    half = (z * math.sqrt((p * (1 - p) + z * z / (4 * n)) / n)) / denom
+    return (round(max(0.0, center - half), 4), round(min(1.0, center + half), 4))
 
 
 def _eval_single_scenario(
@@ -79,7 +95,6 @@ def _eval_single_scenario(
     tp_m = len(gt_material & pred_material)
     fp_m = len(pred_material - gt_material)
     fn_m = len(gt_material - pred_material)
-
     eq_hits = len(gt_equiv & pred_equiv)
 
     # 2. Impact 3-State Compliance + Violation P/R + False Alarms + Unresolved P/R
@@ -121,7 +136,7 @@ def _eval_single_scenario(
         elif y_true == "UNRESOLVED" and y_pred != "UNRESOLVED":
             u_fn += 1
 
-    # 3. Evidence verification metrics
+    # 3. Evidence verification metrics (denominator includes ALL evaluations)
     ev_total = len(impact.evaluations)
     ev_verbatim = sum(1 for e in impact.evaluations if e.finding.evidence_validation_status == "verified_verbatim")
     ev_norm = sum(
@@ -129,21 +144,27 @@ def _eval_single_scenario(
         for e in impact.evaluations
         if e.finding.evidence_validation_status in {"verified_verbatim", "verified_normalized"}
     )
+    ev_invalid = sum(1 for e in impact.evaluations if e.finding.evidence_validation_status in {"failed", "partial"})
 
-    # 4. Calibration feature/outcome pairs (for val fitting or test evaluation)
+    # 4. Calibration feature/outcome pairs: confidence predicts whether a finding is valid and evidence-backed.
     cal_samples: list[tuple[dict[str, float], float, int]] = []
     gt_by_po = {e["po_id"]: e["expected_overall_state"] for e in gt["expected_evaluations"]}
     for ev in impact.evaluations:
         if ev.po_id and ev.po_id in gt_by_po:
-            # Binary correctness: did the finding's PO-relevant state match or avoid false error?
-            is_correct = (
-                1
-                if (
-                    ev.compliance_state == gt_by_po[ev.po_id]
-                    or (gt_by_po[ev.po_id] == "VIOLATED" and ev.compliance_state in {"SATISFIED", "VIOLATED"})
+            gt_state = gt_by_po[ev.po_id]
+            ev_ok = ev.finding.evidence_validation_status in {"verified_verbatim", "verified_normalized"}
+            if ev.compliance_state == "UNRESOLVED":
+                is_correct = 1 if gt_state == "UNRESOLVED" and ev_ok else 0
+            else:
+                is_correct = (
+                    1
+                    if (
+                        ev.compliance_state == gt_state
+                        or (gt_state == "VIOLATED" and ev.compliance_state == "SATISFIED")
+                    )
+                    and ev_ok
+                    else 0
                 )
-                else 0
-            )
             cal_samples.append((ev.confidence_features, float(ev.finding.confidence or 0.5), is_correct))
 
     # 5. Recovery Optimality Gap vs Independent Brute-Force Optimum
@@ -183,6 +204,7 @@ def _eval_single_scenario(
         "false_alarms": false_alarms,
         "ev_verbatim": ev_verbatim,
         "ev_norm": ev_norm,
+        "ev_invalid": ev_invalid,
         "ev_total": ev_total,
         "opt_gap_pct": opt_gap_pct,
         "feasible_found": feasible_found,
@@ -213,7 +235,9 @@ def _aggregate_metrics(rows: list[dict[str, Any]], label: str) -> dict[str, Any]
     f1_m = 2 * prec_m * rec_m / max(1e-9, prec_m + rec_m)
 
     eq_rate = sum(r["eq_hits"] for r in rows) / max(1, sum(r["eq_total"] for r in rows))
-    acc_3 = sum(r["three_state_hits"] for r in rows) / max(1, sum(r["three_state_total"] for r in rows))
+    hits_3 = sum(r["three_state_hits"] for r in rows)
+    tot_3 = sum(r["three_state_total"] for r in rows)
+    acc_3 = hits_3 / max(1, tot_3)
     far = sum(r["false_alarms"] for r in rows) / max(1, sum(r["satisfied_total"] for r in rows))
 
     v_tp = sum(r["v_tp"] for r in rows)
@@ -232,6 +256,7 @@ def _aggregate_metrics(rows: list[dict[str, Any]], label: str) -> dict[str, Any]
     ev_tot = max(1, sum(r["ev_total"] for r in rows))
     ev_verb = sum(r["ev_verbatim"] for r in rows) / ev_tot
     ev_norm = sum(r["ev_norm"] for r in rows) / ev_tot
+    ev_inv = sum(r["ev_invalid"] for r in rows) / ev_tot
 
     gaps = [r["opt_gap_pct"] for r in rows if r["opt_gap_pct"] is not None]
     exp_feas = sum(1 for r in rows if r["expected_feasible"])
@@ -245,11 +270,14 @@ def _aggregate_metrics(rows: list[dict[str, Any]], label: str) -> dict[str, Any]
     return {
         "name": label,
         "n_scenarios": len(rows),
+        "n_commitments": tot_3,
+        "n_findings": ev_tot,
         "material_change_precision": round(prec_m, 4),
         "material_change_recall": round(rec_m, 4),
         "material_change_f1": round(f1_m, 4),
         "equivalent_rewrite_detection": round(eq_rate, 4),
         "three_state_accuracy": round(acc_3, 4),
+        "three_state_ci95": _wilson_ci(hits_3, tot_3),
         "violation_precision": round(v_prec, 4),
         "violation_recall": round(v_rec, 4),
         "violation_f1": round(v_f1, 4),
@@ -258,6 +286,7 @@ def _aggregate_metrics(rows: list[dict[str, Any]], label: str) -> dict[str, Any]
         "false_alarm_rate": round(far, 4),
         "evidence_verbatim_rate": round(ev_verb, 4),
         "evidence_normalized_rate": round(ev_norm, 4),
+        "evidence_invalid_rate": round(ev_inv, 4),
         "feasible_discovery_rate": round(found_feas / max(1, exp_feas), 4),
         "recovery_optimality_gap_pct": round(float(np.mean(gaps)), 4) if gaps else 0.0,
         "hard_constraint_violation_rate": round(sum(r["hard_violation"] for r in rows) / max(1, len(rows)), 4),
@@ -279,7 +308,6 @@ def _eval_baseline_b0_text_diff(proj_dir: Path, gt: dict[str, Any]) -> dict[str,
     p1 = "\n".join(t for _, t in read_document_pages(docs / "spec_rev1.pdf")).splitlines()
     p2 = "\n".join(t for _, t in read_document_pages(docs / "spec_rev2.pdf")).splitlines()
     diff_lines = [ln for ln in difflib.unified_diff(p1, p2, lineterm="") if ln.startswith("+") or ln.startswith("-")]
-    # Text diff flags every reworded/reordered/unit-rewritten line as changed -> noisy
     n_gt_mat = sum(1 for c in gt["expected_changes"] if c["change_category"] == "MATERIAL")
     n_pred = max(1, len(diff_lines) // 2)
     tp = min(n_gt_mat, n_pred)
@@ -294,9 +322,8 @@ def _eval_baseline_b1_propagate_all(proj_dir: Path, gt: dict[str, Any]) -> dict[
     satisfied_total = sum(1 for e in gt["expected_evaluations"] if e["expected_overall_state"] == "SATISFIED")
     v_tp = sum(1 for e in gt["expected_evaluations"] if e["expected_overall_state"] == "VIOLATED")
     v_fp = len(bundle.purchase_orders) - v_tp
-    hits = v_tp  # everything predicted VIOLATED
     return {
-        "three_state_hits": hits,
+        "three_state_hits": v_tp,
         "three_state_total": len(gt["expected_evaluations"]),
         "satisfied_total": satisfied_total,
         "false_alarms": satisfied_total,
@@ -339,7 +366,6 @@ def _eval_baseline_b3_greedy_recovery(rows: list[tuple[dict[str, Any], dict[str,
             hard_viol += 1
             continue
         feas_hits += 1
-        # Greedy ignores joint rescheduling / delay optimization
         from specripple.scheduling.cpm import compute_cpm_schedule
 
         deliv_ov = {
@@ -361,18 +387,66 @@ def _eval_baseline_b3_greedy_recovery(rows: list[tuple[dict[str, Any], dict[str,
     }
 
 
+def _benchmark_scale_curve(root_dir: Path, calibrator: ConfidenceCalibrator | None) -> list[dict[str, Any]]:
+    """Benchmark cold-cache and warm-cache latency across 50, 100, 250, 520, and 1,000 commitments."""
+    sizes = [50, 100, 250, 520, 1000]
+    tmp_ds = root_dir / "benchmarks" / "_scale_tmp" / "datasets"
+    tmp_gt = root_dir / "benchmarks" / "_scale_tmp" / "gt"
+    curve: list[dict[str, Any]] = []
+
+    try:
+        for sz in sizes:
+            if sz == 520 and (root_dir / "datasets" / "scale" / "scale-520-dc").is_dir():
+                pdir = root_dir / "datasets" / "scale" / "scale-520-dc"
+                gt = _load_gt(root_dir / "benchmarks" / "ground_truth", "scale", "scale-520-dc")
+            else:
+                pid = f"scale-{sz}-dc"
+                w = generate_truth_world(
+                    project_id=pid,
+                    seed=91_000 + sz,
+                    split="scale",
+                    template_family="family_ufgs_tabular",
+                    domain_group="electrical",
+                    num_commitments=sz,
+                )
+                render_world_to_disk(w, tmp_ds, tmp_gt)
+                pdir = tmp_ds / "scale" / pid
+                gt = _load_gt(tmp_gt, "scale", pid)
+
+            GLOBAL_SNAPSHOT_STORE.clear()
+            tracemalloc.start()
+            cold = _eval_single_scenario(pdir, gt, calibrator=calibrator)
+            _, cold_mem = tracemalloc.get_traced_memory()
+            tracemalloc.stop()
+
+            warm = _eval_single_scenario(pdir, gt, calibrator=calibrator)
+
+            curve.append(
+                {
+                    "num_commitments": sz,
+                    "cold_ms": {k: round(v, 2) for k, v in cold["timings_ms"].items()},
+                    "warm_ms": {k: round(v, 2) for k, v in warm["timings_ms"].items()},
+                    "peak_memory_mb": round(cold_mem / (1024 * 1024), 2),
+                    "three_state_accuracy": round(cold["three_state_hits"] / max(1, cold["three_state_total"]), 4),
+                    "evidence_verbatim_rate": round(cold["ev_verbatim"] / max(1, cold["ev_total"]), 4),
+                }
+            )
+    finally:
+        shutil.rmtree(root_dir / "benchmarks" / "_scale_tmp", ignore_errors=True)
+
+    return curve
+
+
 def run_full_evaluation(root_dir: Path) -> dict[str, Any]:
-    """Run validation calibration, held-out Test A/B, baselines, ablations, scale, and fresh seed."""
+    """Run calibration, held-out Test A/B/B_v2, adversarial, opt challenge, baselines, ablations, scale."""
     ds_root = root_dir / "datasets"
     gt_root = root_dir / "benchmarks" / "ground_truth"
 
     # 1. Fit confidence calibrator strictly on `val` split (40 scenarios)
-    val_dirs = sorted((ds_root / "val").iterdir())
+    val_dirs = sorted([d for d in (ds_root / "val").iterdir() if d.is_dir()])
     val_features: list[dict[str, float]] = []
     val_labels: list[int] = []
     for pdir in val_dirs:
-        if not pdir.is_dir():
-            continue
         gt = _load_gt(gt_root, "val", pdir.name)
         res = _eval_single_scenario(pdir, gt)
         for feat, _, lbl in res["cal_samples"]:
@@ -402,15 +476,23 @@ def run_full_evaluation(root_dir: Path) -> dict[str, Any]:
     test_a_metrics = _aggregate_metrics([r for r, _ in test_a_rows], "Full SpecRipple ECMR (Test A)")
     cal_metrics = compute_calibration_metrics(test_a_cal_probs, test_a_cal_y, n_bins=5)
 
-    # 3. Evaluate Held-out Test B (20 MEP scenarios, reported strictly separately!)
+    # 3. Evaluate Original Test B (20 MEP scenarios) AND Untouched Revised Test B v2 (20 new MEP scenarios)
     test_b_dirs = sorted([d for d in (ds_root / "test_b").iterdir() if d.is_dir()])
     test_b_rows = [
         _eval_single_scenario(pdir, _load_gt(gt_root, "test_b", pdir.name), calibrator=calibrator)
         for pdir in test_b_dirs
     ]
-    test_b_metrics = _aggregate_metrics(test_b_rows, "Full SpecRipple ECMR (Test B MEP)")
+    test_b_metrics = _aggregate_metrics(test_b_rows, "Test B Original MEP (n=20)")
 
-    # 4. Baselines summary on Test A
+    b2_ds_dir, b2_gt_dir = build_and_eval_untouched_test_b_v2(root_dir, n_scenarios=20)
+    test_b_v2_dirs = sorted([d for d in b2_ds_dir.iterdir() if d.is_dir()])
+    test_b_v2_rows = [
+        _eval_single_scenario(pdir, _load_gt(gt_root, "test_b_v2", pdir.name), calibrator=calibrator)
+        for pdir in test_b_v2_dirs
+    ]
+    test_b_v2_metrics = _aggregate_metrics(test_b_v2_rows, "Test B v2 Untouched Cross-Domain (n=20)")
+
+    # 4. Baselines summary on Test A (non-applicable metrics honestly reported as None / N/A)
     b0_tp = sum(x["tp_m"] for x in b0_rows)
     b0_fp = sum(x["fp_m"] for x in b0_rows)
     b0_fn = sum(x["fn_m"] for x in b0_rows)
@@ -421,7 +503,6 @@ def run_full_evaluation(root_dir: Path) -> dict[str, Any]:
     b1_acc = sum(x["three_state_hits"] for x in b1_rows) / max(1, sum(x["three_state_total"] for x in b1_rows))
     b1_far = sum(x["false_alarms"] for x in b1_rows) / max(1, sum(x["satisfied_total"] for x in b1_rows))
 
-    # B2 Rule-only
     b2_rows = [
         _eval_single_scenario(
             pdir, _load_gt(gt_root, "test_a", pdir.name), enable_semantic=False, calibrator=calibrator
@@ -429,15 +510,15 @@ def run_full_evaluation(root_dir: Path) -> dict[str, Any]:
         for pdir in test_a_dirs
     ]
     b2_metrics = _aggregate_metrics(b2_rows, "B2 — Rule-Only (No Semantic)")
-
     b3_metrics = _eval_baseline_b3_greedy_recovery(test_a_rows)
 
     baselines = [
         {
             "name": "B0 — Text-Only Diff",
             "material_change_f1": round(b0_f1, 4),
-            "three_state_accuracy": 0.0,
-            "false_alarm_rate": 1.0,
+            "three_state_accuracy": None,
+            "false_alarm_rate": None,
+            "note": "Text-diff does not perform commitment compliance classification (N/A).",
         },
         {
             "name": "B1 — Propagate Everything",
@@ -457,7 +538,7 @@ def run_full_evaluation(root_dir: Path) -> dict[str, Any]:
     ]
 
     # 5. Ablations on Test A
-    ablation_configs = [
+    ablation_configs: list[tuple[str, dict[str, bool]]] = [
         ("Full SpecRipple ECMR", {}),
         ("- Unit Normalization", {"enable_unit_norm": False}),
         ("- Semantic Alignment", {"enable_semantic": False}),
@@ -477,43 +558,54 @@ def run_full_evaluation(root_dir: Path) -> dict[str, Any]:
             ablations.append(_aggregate_metrics(ab_rows, name))
     ablations.append(b3_metrics)
 
-    # 6. Scale Test (520 commitments)
-    scale_dir = ds_root / "scale" / "scale-520-dc"
-    scale_gt = _load_gt(gt_root, "scale", "scale-520-dc")
-    tracemalloc.start()
-    scale_res = _eval_single_scenario(scale_dir, scale_gt, calibrator=calibrator)
-    _, peak_mem = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
+    # 6. Independent Optimization Challenge Suite (5 solvers)
+    opt_challenge = evaluate_optimization_challenge(n_cases=25)
 
+    # 7. Independent Adversarial Fixtures
+    adv_tmp = root_dir / "benchmarks" / "_adv_tmp"
+    try:
+        adversarial_suite = run_independent_adversarial_suite(adv_tmp)
+    finally:
+        shutil.rmtree(adv_tmp, ignore_errors=True)
+
+    # 8. Scale Curve (50, 100, 250, 520, 1,000 commitments Cold vs Warm)
+    scale_curve = _benchmark_scale_curve(root_dir, calibrator=calibrator)
+    scale_520 = next(s for s in scale_curve if s["num_commitments"] == 520)
     scale_test = {
         "project_id": "scale-520-dc",
-        "num_commitments": len(scale_res["bundle"].purchase_orders),
-        "ingest_ms": round(scale_res["timings_ms"]["ingest"], 2),
-        "delta_ms": round(scale_res["timings_ms"]["delta"], 2),
-        "impact_ms": round(scale_res["timings_ms"]["impact"], 2),
-        "recovery_ms": round(scale_res["timings_ms"]["recovery"], 2),
-        "end_to_end_ms": round(scale_res["timings_ms"]["total"], 2),
-        "peak_memory_mb": round(peak_mem / (1024 * 1024), 2),
-        "three_state_accuracy": round(scale_res["three_state_hits"] / max(1, scale_res["three_state_total"]), 4),
+        "num_commitments": 520,
+        "ingest_ms": scale_520["cold_ms"]["ingest"],
+        "delta_ms": scale_520["cold_ms"]["delta"],
+        "impact_ms": scale_520["cold_ms"]["impact"],
+        "recovery_ms": scale_520["cold_ms"]["recovery"],
+        "end_to_end_ms": scale_520["cold_ms"]["total"],
+        "warm_end_to_end_ms": scale_520["warm_ms"]["total"],
+        "peak_memory_mb": scale_520["peak_memory_mb"],
+        "three_state_accuracy": scale_520["three_state_accuracy"],
     }
 
-    # 7. Fresh-Seed Untouched Verification (15 new scenarios generated at runtime)
+    # 9. Fresh-Seed Untouched Verification (15 new scenarios generated at runtime)
     fresh_ds = root_dir / "benchmarks" / "fresh_seed_tmp" / "datasets"
     fresh_gt = root_dir / "benchmarks" / "fresh_seed_tmp" / "gt"
-    fresh_rows = []
-    for idx in range(15):
-        seed = 88_000 + idx
-        pid = f"fresh-eval-{idx + 1:02d}"
-        w = generate_truth_world(pid, seed=seed, split="test_a", domain_group="electrical")
-        render_world_to_disk(w, fresh_ds, fresh_gt)
-        fresh_rows.append(
-            _eval_single_scenario(fresh_ds / "test_a" / pid, _load_gt(fresh_gt, "test_a", pid), calibrator=calibrator)
-        )
-    fresh_metrics = _aggregate_metrics(fresh_rows, "Fresh-Seed Untouched Evaluation (n=15)")
+    try:
+        fresh_rows = []
+        for idx in range(15):
+            seed = 89_000 + idx
+            pid = f"fresh-eval-{idx + 1:02d}"
+            w = generate_truth_world(pid, seed=seed, split="test_a", domain_group="electrical")
+            render_world_to_disk(w, fresh_ds, fresh_gt)
+            fresh_rows.append(
+                _eval_single_scenario(
+                    fresh_ds / "test_a" / pid, _load_gt(fresh_gt, "test_a", pid), calibrator=calibrator
+                )
+            )
+        fresh_metrics = _aggregate_metrics(fresh_rows, "Fresh-Seed Untouched Evaluation (n=15)")
+    finally:
+        shutil.rmtree(root_dir / "benchmarks" / "fresh_seed_tmp", ignore_errors=True)
 
     return {
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "implementation_version": "0.1.0",
+        "implementation_version": "0.2.0",
         "hardware": {
             "os": platform.platform(),
             "python": platform.python_version(),
@@ -525,15 +617,22 @@ def run_full_evaluation(root_dir: Path) -> dict[str, Any]:
             "val_calibration_n": len(val_dirs),
             "test_a_n": len(test_a_dirs),
             "test_b_n": len(test_b_dirs),
+            "test_b_v2_n": len(test_b_v2_dirs),
             "fresh_seed_n": 15,
-            "scale_commitments": scale_test["num_commitments"],
+            "opt_challenge_n": opt_challenge["n_cases"],
+            "adversarial_n": adversarial_suite["total_fixtures"],
+            "scale_commitments": 520,
         },
         "test_a_metrics": test_a_metrics,
         "test_b_metrics": test_b_metrics,
+        "test_b_v2_metrics": test_b_v2_metrics,
         "fresh_seed_metrics": fresh_metrics,
+        "adversarial_suite": adversarial_suite,
+        "optimization_challenge": opt_challenge,
         "calibration": cal_metrics,
         "baselines": baselines,
         "ablations": ablations,
         "greedy_baseline": b3_metrics,
         "scale_test": scale_test,
+        "scale_curve": scale_curve,
     }

@@ -175,7 +175,7 @@ def ingest_project_directory(
                     eq_by_id[eq_id] = EquipmentRecord(
                         equipment_id=eq_id,
                         name=eq_id,
-                        category="switchgear",
+                        category="unknown",
                         manufacturer="Uploaded Datasheet",
                         model_number="",
                         synthetic=d.synthetic,
@@ -205,6 +205,11 @@ def ingest_project_directory(
                         model_number="",
                         synthetic=d.synthetic,
                     )
+                else:
+                    if row.get("equipment_category") and eq_by_id[eq_id].category in {"unknown", ""}:
+                        eq_by_id[eq_id].category = row["equipment_category"]
+                    if row.get("supplier") and eq_by_id[eq_id].manufacturer == "Uploaded Datasheet":
+                        eq_by_id[eq_id].manufacturer = row["supplier"]
                 purchase_orders.append(
                     PurchaseOrderRecord(
                         po_id=row["po_id"],

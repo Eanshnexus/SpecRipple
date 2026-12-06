@@ -46,21 +46,28 @@ function statusStyle(status: string): { border: string; bg: string; badge: strin
 }
 
 export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInspectEvidence }) => {
-  const [statusFilter, setStatusFilter] = useState<string>("ALL");
-  const [reqFilter, setReqFilter] = useState<string>("ALL");
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-
   const reqNodes = useMemo(
     () => impact.graph_nodes.filter((n) => n.node_type === "REQUIREMENT"),
     [impact.graph_nodes]
   );
 
-  // Compute reachable subgraph if a specific requirement filter is active
-  const { rfNodes, rfEdges } = useMemo(() => {
+  // Default to the first VIOLATED or UNRESOLVED requirement for focused readability
+  const defaultFocusReq = useMemo(() => {
+    const v = reqNodes.find((r) => r.status === "VIOLATED") ?? reqNodes.find((r) => r.status === "UNRESOLVED");
+    return v?.node_id ?? "ALL";
+  }, [reqNodes]);
+
+  const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [reqFilter, setReqFilter] = useState<string>(defaultFocusReq);
+  const [viewMode, setViewMode] = useState<"focused" | "full">("focused");
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+
+  const activeReqFilter = viewMode === "full" ? "ALL" : reqFilter === "ALL" ? defaultFocusReq : reqFilter;
+
+  const { rfNodes, rfEdges, pathSummary } = useMemo(() => {
     let allowedIds: Set<string> | null = null;
-    if (reqFilter !== "ALL") {
-      allowedIds = new Set<string>([reqFilter, "SPEC-REV-LATEST"]);
-      // BFS forward + include linked PO/Approval/Schedule
+    if (activeReqFilter !== "ALL") {
+      allowedIds = new Set<string>([activeReqFilter, "SPEC-REV-LATEST"]);
       let changed = true;
       while (changed) {
         changed = false;
@@ -81,6 +88,14 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
       }
     }
 
+    // Expand neighborhood around selected node if clicked in focused mode
+    if (selectedNodeId && allowedIds) {
+      for (const e of impact.graph_edges) {
+        if (e.source === selectedNodeId) allowedIds.add(e.target);
+        if (e.target === selectedNodeId) allowedIds.add(e.source);
+      }
+    }
+
     const filteredNodes = impact.graph_nodes.filter((n) => {
       if (allowedIds && !allowedIds.has(n.node_id)) return false;
       if (statusFilter !== "ALL" && n.node_type !== "SPECIFICATION" && n.status !== statusFilter) {
@@ -97,6 +112,10 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
       byCol[col].push(n);
     }
 
+    const colSpacing = viewMode === "focused" ? 270 : 250;
+    const rowSpacing = viewMode === "focused" ? 115 : 102;
+    const nodeW = viewMode === "focused" ? 235 : 210;
+
     const nodes: Node[] = [];
     Object.entries(byCol).forEach(([colStr, list]) => {
       const col = Number(colStr);
@@ -105,13 +124,13 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
         const isSel = selectedNodeId === n.node_id;
         nodes.push({
           id: n.node_id,
-          position: { x: col * 245, y: rowIdx * 105 },
+          position: { x: col * colSpacing, y: rowIdx * rowSpacing },
           data: {
             label: (
               <div style={{ textAlign: "left" }}>
                 <div
                   style={{
-                    fontSize: 9.5,
+                    fontSize: 10,
                     fontWeight: 700,
                     color: st.badge,
                     fontFamily: "var(--font-mono)",
@@ -123,19 +142,19 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
                   <span>{n.node_type}</span>
                   <span>{n.status}</span>
                 </div>
-                <div style={{ fontSize: 11.5, fontWeight: 600, color: "#182832", marginTop: 3 }}>
+                <div style={{ fontSize: 12.2, fontWeight: 600, color: "#182832", marginTop: 4, lineHeight: 1.3 }}>
                   {n.label}
                 </div>
               </div>
             ),
           },
           style: {
-            width: 210,
+            width: nodeW,
             border: `${isSel ? 2.5 : 1.5}px solid ${st.border}`,
             background: st.bg,
             borderRadius: 4,
-            padding: "8px 10px",
-            boxShadow: isSel ? "0 0 0 3px rgba(52, 86, 106, 0.25)" : "none",
+            padding: "9px 11px",
+            boxShadow: isSel ? "0 0 0 3px rgba(52, 86, 106, 0.25)" : "0 1px 3px rgba(24,40,50,0.06)",
           },
         });
       });
@@ -151,18 +170,26 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
           source: e.source,
           target: e.target,
           label: e.edge_type.replace(/_/g, " "),
-          labelStyle: { fontSize: 9, fill: "#4a5964", fontFamily: "var(--font-mono)" },
+          labelStyle: { fontSize: 9.5, fill: "#4a5964", fontFamily: "var(--font-mono)" },
           animated: e.status === "VIOLATED",
           style: {
             stroke: highlight ? "#182832" : st.border,
-            strokeWidth: highlight ? 2.4 : e.status === "VIOLATED" ? 2 : 1.3,
+            strokeWidth: highlight ? 2.5 : e.status === "VIOLATED" ? 2 : 1.3,
           },
           markerEnd: { type: MarkerType.ArrowClosed, color: highlight ? "#182832" : st.border },
         };
       });
 
-    return { rfNodes: nodes, rfEdges: edges };
-  }, [impact, statusFilter, reqFilter, selectedNodeId]);
+    const vCount = filteredNodes.filter((n) => n.node_type === "PURCHASE_ORDER" && n.status === "VIOLATED").length;
+    const sCount = filteredNodes.filter((n) => n.node_type === "PURCHASE_ORDER" && n.status === "SATISFIED").length;
+    const uCount = filteredNodes.filter((n) => n.node_type === "PURCHASE_ORDER" && n.status === "UNRESOLVED").length;
+
+    return {
+      rfNodes: nodes,
+      rfEdges: edges,
+      pathSummary: `Showing ${filteredNodes.length} nodes & ${edges.length} evidence-backed edges (${sCount} satisfied, ${vCount} violated, ${uCount} unresolved POs). Click any node to expand links & inspect source quotes.`,
+    };
+  }, [impact, statusFilter, activeReqFilter, viewMode, selectedNodeId]);
 
   const handleNodeClick = (_: React.MouseEvent, node: Node) => {
     setSelectedNodeId(node.id);
@@ -179,24 +206,38 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
       <div className="panel-header">
         <div>
           <h2 className="panel-title">Procurement Dependency Ripple Graph</h2>
-          <div style={{ fontSize: 12, color: "var(--ink-secondary)" }}>
-            Specification → Requirement → Equipment → Purchase Order → Approval → Delivery → Installation → Milestone
-          </div>
+          <div style={{ fontSize: 12, color: "var(--ink-secondary)" }}>{pathSummary}</div>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <select
-            className="select-input"
-            aria-label="Filter by requirement"
-            value={reqFilter}
-            onChange={(e) => setReqFilter(e.target.value)}
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <button
+            className={`btn ${viewMode === "focused" ? "btn-primary" : ""}`}
+            onClick={() => setViewMode("focused")}
           >
-            <option value="ALL">All Changed Requirements</option>
-            {reqNodes.map((r) => (
-              <option key={r.node_id} value={r.node_id}>
-                {r.label}
-              </option>
-            ))}
-          </select>
+            Focused Path
+          </button>
+          <button
+            className={`btn ${viewMode === "full" ? "btn-primary" : ""}`}
+            onClick={() => setViewMode("full")}
+          >
+            Full Graph ({impact.graph_nodes.length} nodes)
+          </button>
+          {viewMode === "focused" && (
+            <select
+              className="select-input"
+              aria-label="Select requirement path"
+              value={activeReqFilter}
+              onChange={(e) => {
+                setReqFilter(e.target.value);
+                setSelectedNodeId(null);
+              }}
+            >
+              {reqNodes.map((r) => (
+                <option key={r.node_id} value={r.node_id}>
+                  [{r.status}] {r.label}
+                </option>
+              ))}
+            </select>
+          )}
           <select
             className="select-input"
             aria-label="Filter by status"
@@ -229,7 +270,7 @@ export const RippleGraphView: React.FC<RippleGraphViewProps> = ({ impact, onInsp
         </span>
       </div>
 
-      <div style={{ height: 500, border: "1px solid var(--border-hairline)", borderRadius: 4, background: "#faf9f6" }}>
+      <div style={{ height: 530, border: "1px solid var(--border-hairline)", borderRadius: 4, background: "#faf9f6" }}>
         <ReactFlow nodes={rfNodes} edges={rfEdges} onNodeClick={handleNodeClick} fitView>
           <Background gap={18} color="#e2e0d8" />
           <Controls />

@@ -33,3 +33,24 @@ All significant design choices and trade-offs made during autonomous engineering
 - **Date:** 2026-12-06
 - **Context:** During Phase 0 inspection, `node.exe` was located under `C:\Users\Work\Desktop\New folder\Nodejs\` (v26.13.1), outside the standard sandbox path, and `npm.ps1` is blocked by Windows PowerShell Restricted execution policy.
 - **Decision:** Invoke `npm.cmd` / `npx.cmd` via `BypassSandbox: true` strictly for frontend package install/build commands when needed, keeping all Python backend, tests, evaluation, and static verification inside the standard sandbox whenever possible.
+
+## ADR-007: Immutable Byte-Hashed DocumentSnapshot Store
+- **Date:** 2026-12-06
+- **Context:** Phase 1 520-commitment scaling required `110,019 ms`, dominated by reopening multi-page PDF files thousands of times per run during independent citation verification.
+- **Decision:** Introduce `DocumentSnapshot` and `SnapshotStore` (`src/specripple/ingestion/snapshot.py`). Every snapshot hashes the actual file bytes (`sha256`), extracts canonical PDF/DOCX/CSV/TXT pages/rows once per byte hash, binds that immutable snapshot object to `(file_path, sha256)`, and immediately invalidates and rebuilds whenever underlying bytes change. Added `@lru_cache` on Pint `normalize_quantity` and TF-IDF `_identify_parameter` plus schema-versioned SQLite cache invalidation (`@v2.1` in `pipeline.py`).
+- **Trade-off:** Holds immutable canonical text pages in bounded memory (~`26.4 MB` peak at 520 POs; ~`50.5 MB` at 1,000 POs) in exchange for `21x` cold (`5.25s`) and `132x` warm (`0.83s`) speedup without weakening independent SHA-256 verification.
+
+## ADR-008: Canonical Integer Money Helpers & Item-Scoped Claimed Evidence Values
+- **Date:** 2026-12-06
+- **Context:** Phase 2 audit identified two subtle bugs: (a) Pareto chart generation divided cents by `1,000` instead of `100,000` when plotting `$k USD`, and (b) multi-span `AMBIGUOUS` findings with `obs_val=None` failed verbatim evidence numerical checks (`94.92%` rate) due to positional `[req.value, obs_val]` verification.
+- **Decision:** Centralize currency conversions in `src/specripple/schemas/money.py` (`cents_to_usd`, `cents_to_k_usd`) and attach explicit `claimed_value` on each `EvidenceItem` (`schemas/evidence.py`), raising Test A verbatim evidence match rate to `100.0%`.
+
+## ADR-009: Honest Conditional Partial Recovery & Focused Ripple Graph Default
+- **Date:** 2026-12-06
+- **Context:** Resolving confirmed `VIOLATED` POs while unresolved `UNRESOLVED` RFIs still remain must not be presented as unconditional project readiness. Simultaneously, rendering all 26+ dependency nodes at once cluttered first-time graph inspection, and admin submittal revalidation needed visual separation from vendor RFIs.
+- **Decision:** Added `readiness_status` (`CONDITIONAL_PARTIAL_RECOVERY`, etc.) and `partial_recovery` flags in `RecoveryIntelligenceOutput`, surfaced conditional banners in the UI and Decision Certificate, defaulted Ripple Graph to `Focused Path` with `Full Graph` expansion, and relabeled float-absorbed submittal updates as `REVALIDATE (ADMIN)`.
+
+## ADR-010: Exportable Procurement Change Decision Certificate & Multi-PO Optimization Benchmark
+- **Date:** 2026-12-06
+- **Context:** Procurement stakeholders need an audit-ready artifact for change-board approvals, and single-violation recovery instances do not sufficiently differentiate OR-Tools CP-SAT from greedy heuristics.
+- **Decision:** Added `src/specripple/reports/certificate.py` generating PDF + JSON Decision Certificates (REST `/api/.../certificate.pdf|json` and MCP `export_decision_certificate`), plus `src/specripple/eval/opt_challenge.py` benchmarking 5 solvers across 25 shared-inventory/shared-crew/coupled-CPM contention instances.

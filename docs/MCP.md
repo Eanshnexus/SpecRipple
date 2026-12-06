@@ -19,11 +19,12 @@ Transport: `stdio` (JSON-RPC over stdin/stdout).
 5. `plan_recovery(project_id_or_path, impact_output=None)` — Run **Recovery Intelligence** (`RecoveryIntelligenceOutput`). Composes directly with `assess_impact`.
 6. `simulate_recovery(project_id, daily_delay_cost_cents=..., budget_cap_cents=..., disabled_action_ids=..., ...)` — Run counterfactual recovery re-optimization.
 7. `analyze_change(project_id_or_path, force_rerun=False)` — Run full idempotent, checkpointed SQLite job.
-8. `get_job(job_id)` — Query persisted job status and stage checkpoints.
+8. `get_job(job_id)` — Query persisted job status and stage checkpoints across process restarts.
+9. `export_decision_certificate(project_id_or_path)` — Export machine-readable + PDF-ready **Procurement Change Decision Certificate** summary.
 
 ## Amber Integration Simulator
 
-Run `scripts/amber_simulator.py` to verify live MCP stdio interoperability:
+Run `scripts/amber_simulator.py` to verify live MCP stdio interoperability (tool discovery across all 9 tools, specialist chaining, counterfactual simulation, and structured `is_error` error handling for missing projects):
 
 ```bash
 .venv/Scripts/python.exe scripts/amber_simulator.py project-meridian

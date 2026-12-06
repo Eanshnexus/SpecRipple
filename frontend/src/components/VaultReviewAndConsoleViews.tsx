@@ -396,10 +396,14 @@ export const BenchmarkLabView: React.FC = () => {
   const res = data.results as Record<string, any>;
   const testA = res.test_a_metrics ?? {};
   const testB = res.test_b_metrics ?? {};
+  const testBV2 = res.test_b_v2_metrics ?? {};
   const baselines = (res.baselines ?? []) as Array<Record<string, any>>;
   const ablations = (res.ablations ?? []) as Array<Record<string, any>>;
   const calBins = (res.calibration?.bins ?? []) as Array<Record<string, any>>;
   const scale = res.scale_test ?? {};
+  const scaleCurve = (res.scale_curve ?? []) as Array<Record<string, any>>;
+  const optSolvers = (res.optimization_challenge?.solvers ?? []) as Array<Record<string, any>>;
+  const adv = res.adversarial_suite ?? {};
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -423,14 +427,93 @@ export const BenchmarkLabView: React.FC = () => {
         <div className="kpi-card">
           <div className="kpi-label">Evidence Verbatim Rate</div>
           <div className="kpi-value">{((testA.evidence_verbatim_rate ?? 0) * 100).toFixed(1)}%</div>
-          <div className="kpi-sub">Test B 3-State: {((testB.three_state_accuracy ?? 0) * 100).toFixed(1)}%</div>
+          <div className="kpi-sub">
+            Test B Orig: {((testB.three_state_accuracy ?? 0) * 100).toFixed(1)}% · Untouched v2:{" "}
+            {((testBV2.three_state_accuracy ?? 0) * 100).toFixed(1)}%
+          </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-label">520-PO Scale Latency</div>
           <div className="kpi-value">{scale.end_to_end_ms ? `${Number(scale.end_to_end_ms).toFixed(0)} ms` : "N/A"}</div>
-          <div className="kpi-sub">ECE: {res.calibration?.ece ?? "N/A"} · Brier: {res.calibration?.brier_score ?? "N/A"}</div>
+          <div className="kpi-sub">
+            Warm: {scale.warm_end_to_end_ms ? `${Number(scale.warm_end_to_end_ms).toFixed(0)} ms` : "N/A"} · ECE:{" "}
+            {res.calibration?.ece ?? "N/A"}
+          </div>
         </div>
       </div>
+
+      {optSolvers.length > 0 && (
+        <div className="panel">
+          <div className="panel-header">
+            <h2 className="panel-title">
+              Multi-PO Optimization Challenge Suite (n={res.optimization_challenge?.n_cases ?? 0}, Adversarial:{" "}
+              {adv.passed ?? 0}/{adv.total_fixtures ?? 0})
+            </h2>
+          </div>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Solver</th>
+                <th>Feasibility Rate</th>
+                <th>Constraint Violation Rate</th>
+                <th>Mean Total Impact</th>
+                <th>Mean Opt. Gap (%)</th>
+                <th>Runtime (ms)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {optSolvers.map((s) => (
+                <tr key={s.name}>
+                  <td className="mono"><strong>{s.name}</strong></td>
+                  <td className="mono">{(s.feasibility_rate * 100).toFixed(1)}%</td>
+                  <td className="mono">{(s.constraint_violation_rate * 100).toFixed(1)}%</td>
+                  <td className="mono">
+                    {s.mean_total_impact_cents !== null
+                      ? `$${Math.round(s.mean_total_impact_cents / 100).toLocaleString("en-US")}`
+                      : "N/A"}
+                  </td>
+                  <td className="mono">
+                    {s.mean_optimality_gap_pct !== null ? `${s.mean_optimality_gap_pct.toFixed(2)}%` : "N/A"}
+                  </td>
+                  <td className="mono">{s.mean_runtime_ms} ms</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {scaleCurve.length > 0 && (
+        <div className="panel">
+          <div className="panel-header">
+            <h2 className="panel-title">Scalability Benchmark (50 to 1,000 Commitments — Cold vs. Warm Snapshot Cache)</h2>
+          </div>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Commitments</th>
+                <th>Cold Total (ms)</th>
+                <th>Warm Total (ms)</th>
+                <th>Impact+Verify (Cold)</th>
+                <th>CP-SAT (ms)</th>
+                <th>Peak Memory</th>
+              </tr>
+            </thead>
+            <tbody>
+              {scaleCurve.map((c) => (
+                <tr key={c.num_commitments}>
+                  <td className="mono"><strong>{c.num_commitments}</strong></td>
+                  <td className="mono">{c.cold_ms?.total} ms</td>
+                  <td className="mono">{c.warm_ms?.total} ms</td>
+                  <td className="mono">{c.cold_ms?.impact} ms</td>
+                  <td className="mono">{c.cold_ms?.recovery} ms</td>
+                  <td className="mono">{c.peak_memory_mb} MB</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <div className="two-col">
         <div className="panel">

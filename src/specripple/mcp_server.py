@@ -7,6 +7,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from specripple.pipeline import SpecRippleService
+from specripple.reports.certificate import build_decision_certificate_json
 from specripple.schemas.impact import ImpactIntelligenceOutput
 from specripple.schemas.recovery import CounterfactualRequest
 from specripple.schemas.requirements import DeltaIntelligenceOutput
@@ -24,7 +25,10 @@ def list_projects() -> dict[str, Any]:
 @mcp.tool()
 def ingest_project(project_id_or_path: str) -> dict[str, Any]:
     """Ingest a construction procurement project directory and verify document hashes."""
-    bundle, _, _ = _service.ingest_project(project_id_or_path)
+    try:
+        bundle, _, _ = _service.ingest_project(project_id_or_path)
+    except (FileNotFoundError, ValueError) as exc:
+        return {"error": str(exc), "project_id_or_path": project_id_or_path}
     return {
         "project_id": bundle.project_id,
         "project_name": bundle.project_name,
@@ -103,6 +107,14 @@ def get_job(job_id: str) -> dict[str, Any]:
     if job is None:
         return {"error": f"Job '{job_id}' not found."}
     return job.model_dump()
+
+
+@mcp.tool()
+def export_decision_certificate(project_id_or_path: str) -> dict[str, Any]:
+    """Generate machine-readable Procurement Change Decision Certificate JSON from a completed assessment."""
+    bundle, _, _ = _service.ingest_project(project_id_or_path)
+    job = _service.analyze_change(project_id_or_path)
+    return build_decision_certificate_json(bundle, job)
 
 
 def main() -> None:

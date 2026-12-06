@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
 import pint
@@ -95,26 +96,23 @@ def _resolve_unit_expr(unit_str: str) -> str:
     return unit_str.strip()
 
 
-def normalize_quantity(value: float, unit: str | None, parameter: str | None = None) -> NormalizedQuantity | None:
-    """Convert a numeric value + unit to its canonical unit for comparison.
+@lru_cache(maxsize=512)
+def _cached_unit(expr: str) -> Any:
+    return _UREG.Unit(expr)
 
-    Returns None if value is non-finite or unit conversion fails.
-    """
-    if not math.isfinite(value):
-        return None
-    if not unit:
-        return NormalizedQuantity(value=value, unit="", canonical_value=value, canonical_unit="")
 
+@lru_cache(maxsize=4096)
+def _cached_convert(value: float, unit: str, parameter: str) -> NormalizedQuantity | None:
     expr = _resolve_unit_expr(unit)
     try:
-        qty = _UREG.Quantity(value, expr)
+        qty = _UREG.Quantity(value, _cached_unit(expr))
     except Exception:
         return None
 
-    target_unit = CANONICAL_TARGET_UNITS.get(parameter or "", "")
+    target_unit = CANONICAL_TARGET_UNITS.get(parameter, "")
     if target_unit:
         try:
-            converted = qty.to(target_unit)
+            converted = qty.to(_cached_unit(target_unit))
             return NormalizedQuantity(
                 value=value,
                 unit=unit,
@@ -124,19 +122,18 @@ def normalize_quantity(value: float, unit: str | None, parameter: str | None = N
         except Exception:
             pass
 
-    # Default base unit normalization
     try:
         if qty.check("[current]"):
-            converted = qty.to("ampere")
+            converted = qty.to(_cached_unit("ampere"))
             return NormalizedQuantity(value, unit, round(float(converted.magnitude), 6), "ampere")
         if qty.check("[voltage]") or expr in {"volt", "kilovolt"}:
-            converted = qty.to("volt")
+            converted = qty.to(_cached_unit("volt"))
             return NormalizedQuantity(value, unit, round(float(converted.magnitude), 6), "volt")
         if qty.check("[power]"):
-            converted = qty.to("kilowatt")
+            converted = qty.to(_cached_unit("kilowatt"))
             return NormalizedQuantity(value, unit, round(float(converted.magnitude), 6), "kilowatt")
         if qty.check("[time]"):
-            converted = qty.to("minute")
+            converted = qty.to(_cached_unit("minute"))
             return NormalizedQuantity(value, unit, round(float(converted.magnitude), 6), "minute")
     except Exception:
         pass
@@ -147,6 +144,18 @@ def normalize_quantity(value: float, unit: str | None, parameter: str | None = N
         canonical_value=round(float(qty.magnitude), 6),
         canonical_unit=str(qty.units),
     )
+
+
+def normalize_quantity(value: float, unit: str | None, parameter: str | None = None) -> NormalizedQuantity | None:
+    """Convert a numeric value + unit to its canonical unit for comparison.
+
+    Returns None if value is non-finite or unit conversion fails.
+    """
+    if not math.isfinite(value):
+        return None
+    if not unit:
+        return NormalizedQuantity(value=value, unit="", canonical_value=value, canonical_unit="")
+    return _cached_convert(float(value), unit, parameter or "")
 
 
 def quantities_equivalent(

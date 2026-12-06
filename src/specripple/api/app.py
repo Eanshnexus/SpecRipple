@@ -10,12 +10,13 @@ from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from specripple.config import Settings
 from specripple.evidence_check import compute_file_sha256, read_canonical_csv_rows, read_canonical_pdf_pages
 from specripple.pipeline import SpecRippleService
+from specripple.reports.certificate import build_decision_certificate_json, render_decision_certificate_pdf
 from specripple.schemas.jobs import HumanReviewUpdate
 from specripple.schemas.recovery import CounterfactualRequest
 
@@ -252,6 +253,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if template_name not in templates:
             raise HTTPException(status_code=404, detail="Template not found.")
         return PlainTextResponse(templates[template_name], media_type="text/csv")
+
+    @app.get("/api/projects/{project_id}/certificate.json")
+    def get_certificate_json(project_id: str) -> dict[str, Any]:
+        try:
+            bundle, _, _ = service.ingest_project(project_id)
+            job = service.analyze_change(project_id)
+            return build_decision_certificate_json(bundle, job)
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.get("/api/projects/{project_id}/certificate.pdf")
+    def get_certificate_pdf(project_id: str) -> Response:
+        try:
+            bundle, _, _ = service.ingest_project(project_id)
+            job = service.analyze_change(project_id)
+            cert = build_decision_certificate_json(bundle, job)
+            pdf_bytes = render_decision_certificate_pdf(cert)
+            return Response(
+                content=pdf_bytes,
+                media_type="application/pdf",
+                headers={"Content-Disposition": f'attachment; filename="{bundle.project_id}_decision_certificate.pdf"'},
+            )
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     @app.get("/api/benchmarks")
     def get_benchmarks() -> dict[str, Any]:

@@ -1,0 +1,384 @@
+{
+  "certificate_type": "SpecRipple Procurement Change Decision Certificate",
+  "disclaimer": "DECISION-SUPPORT REPORT ONLY \u2014 NOT FORMAL ENGINEERING CERTIFICATION. Human engineering and procurement review is required prior to contract amendment.",
+  "synthetic_disclosure": "SYNTHETIC DEMONSTRATION PROJECT \u2014 All vendors, equipment IDs, and dollar amounts are synthetic.",
+  "generated_at_utc": "2026-12-06T12:30:30.227580+00:00",
+  "project": {
+    "project_id": "project-meridian",
+    "project_name": "Project Meridian \u2014 Data Centre Expansion",
+    "synthetic": true,
+    "assessment_job_id": "job-89a79241bed0",
+    "idempotency_key": "870c1aa0aea2794dbf09e600a27000bdd4575673f50e8b5787ff297a328365e2",
+    "job_updated_at": "2026-12-06T12:22:48.883087+00:00"
+  },
+  "documents": [
+    {
+      "document_id": "project-meridian-spec-rev1",
+      "type": "spec_original",
+      "filename": "spec_rev1.pdf",
+      "version": "1.0",
+      "sha256": "819e62eb1d6c1c317ed9665e375b20a2644e9bb8c7cb9b30543c76130573cf1b"
+    },
+    {
+      "document_id": "project-meridian-spec-rev2",
+      "type": "spec_revised",
+      "filename": "spec_rev2.pdf",
+      "version": "2.0",
+      "sha256": "4a8aa9c06578d4de3b977f662035f130b939d35ff42d356362222a20a5bebc82"
+    },
+    {
+      "document_id": "project-meridian-addendum-01",
+      "type": "addendum",
+      "filename": "addendum_01.pdf",
+      "version": "ADD-01",
+      "sha256": "6d718b3c49d98156c32e11486d6e6d8d9a0df5e24ef6c5df2569ac44eb838a6d"
+    },
+    {
+      "document_id": "project-meridian-datasheets",
+      "type": "datasheet",
+      "filename": "datasheets.pdf",
+      "version": "1.0",
+      "sha256": "29c9a091eb8fe21fbbf5109d2cbf523c33ccc50f0f74d5b1e07303770ae1d860"
+    },
+    {
+      "document_id": "project-meridian-po",
+      "type": "purchase_order",
+      "filename": "purchase_orders.csv",
+      "version": "1.0",
+      "sha256": "7a4a8d9392cc6d3335ec0a2371977a83c03e740cea3289f6559fe8903134b087"
+    },
+    {
+      "document_id": "project-meridian-submittals",
+      "type": "submittal_register",
+      "filename": "submittal_register.csv",
+      "version": "1.0",
+      "sha256": "6cc0968d2a5b95756c41a05f1904e62e9b2e056751116bf0002a1873fbc36fb9"
+    },
+    {
+      "document_id": "project-meridian-inventory",
+      "type": "inventory",
+      "filename": "inventory.csv",
+      "version": "1.0",
+      "sha256": "cd6a60b0b9abf33028b40be719a68548203012d2fc89281dec400e38b5f07311"
+    },
+    {
+      "document_id": "project-meridian-schedule",
+      "type": "schedule",
+      "filename": "schedule.csv",
+      "version": "1.0",
+      "sha256": "1e8f497fc4cd9474233d5427e760e85e62e831db220fadf3252dbed3c2bea8d6"
+    },
+    {
+      "document_id": "project-meridian-recovery",
+      "type": "recovery_catalog",
+      "filename": "recovery_catalog.csv",
+      "version": "1.0",
+      "sha256": "dedc0bc8c2dbc47b073e553e4acf7a93632676baf56507f6ccd6166a9e13f99e"
+    },
+    {
+      "document_id": "project-meridian-precedence",
+      "type": "precedence_rules",
+      "filename": "precedence_rules.json",
+      "version": "1.0",
+      "sha256": "f3a045c0dd853f7d8485a308e64f67b37b2a71867e13e3689d188c0ff0ba58b2"
+    }
+  ],
+  "material_changes": [
+    {
+      "change_id": "CHG-001",
+      "parameter": "power_quality_metering",
+      "rating_semantic": "obligation_flag",
+      "subtype": "INTRODUCED",
+      "explanation": "Obligation for 'power_quality_metering' changed from optional to mandatory.",
+      "precedence_applied": "PREC-ADD-01"
+    },
+    {
+      "change_id": "CHG-002",
+      "parameter": "interrupting_rating",
+      "rating_semantic": "device_interrupting_capacity",
+      "subtype": "TIGHTENED",
+      "explanation": "Minimum 'interrupting_rating' tightened: 50.0 kA -> 65.0 kA.",
+      "precedence_applied": null
+    },
+    {
+      "change_id": "CHG-003",
+      "parameter": "short_circuit_current_rating",
+      "rating_semantic": "assembly_sccr",
+      "subtype": "TIGHTENED",
+      "explanation": "Minimum 'short_circuit_current_rating' tightened: 50.0 kA -> 65.0 kA.",
+      "precedence_applied": null
+    }
+  ],
+  "equivalent_rewrites_filtered": [
+    {
+      "change_id": "CHG-004",
+      "parameter": "nominal_voltage",
+      "explanation": "Equivalent unit rewrite: 480.0 V == 0.48 kV."
+    },
+    {
+      "change_id": "CHG-005",
+      "parameter": "continuous_current",
+      "explanation": "Equivalent unit rewrite: 3000.0 A == 3.0 kA."
+    }
+  ],
+  "affected_violated_commitments": [
+    {
+      "po_id": "PO-102",
+      "po_number": "PO-2026-1002",
+      "equipment_id": "EQ-002",
+      "supplier": "Helios Busway Corp (Synthetic)",
+      "failed_requirements": [
+        "project-meridian-addendum-01-REQ-001",
+        "project-meridian-spec-rev2-REQ-003"
+      ]
+    }
+  ],
+  "preserved_compliant_commitments": [
+    {
+      "po_id": "PO-101",
+      "po_number": "PO-2026-1001",
+      "equipment_id": "EQ-001",
+      "supplier": "ApexGrid Electrical Mfg (Synthetic)"
+    },
+    {
+      "po_id": "PO-104",
+      "po_number": "PO-2026-1004",
+      "equipment_id": "EQ-004",
+      "supplier": "Northstar Thermal & Power (Synthetic)"
+    }
+  ],
+  "unresolved_commitments": [
+    {
+      "po_id": "PO-103",
+      "po_number": "PO-2026-1003",
+      "equipment_id": "EQ-003",
+      "reasons": [
+        "Missing certified 'short_circuit_current_rating' (assembly_sccr) evidence. Note: Equipment datasheet lists breaker interrupting_rating (AIC), which does not establish assembly SCCR per NEC 110.10 / UL 1558."
+      ]
+    },
+    {
+      "po_id": "PO-105",
+      "po_number": "PO-2026-1005",
+      "equipment_id": "EQ-005",
+      "reasons": [
+        "Missing certified 'short_circuit_current_rating' (assembly_sccr) evidence. Note: Equipment datasheet lists breaker interrupting_rating (AIC), which does not establish assembly SCCR per NEC 110.10 / UL 1558."
+      ]
+    }
+  ],
+  "rfi_drafts": [
+    {
+      "rfi_id": "RFI-001",
+      "subject": "Clarify short circuit current rating for PO-2026-1003 (EQ-003)",
+      "affected_record_id": "PO-103",
+      "affected_record_type": "PurchaseOrder",
+      "requirement_id": "project-meridian-spec-rev2-REQ-003",
+      "missing_parameter": "short_circuit_current_rating",
+      "question": "Please provide certified documentation establishing short_circuit_current_rating (assembly_sccr) for Mechanical Plant Switchgear (MOD-206-03) under PO-2026-1003. Reason: Missing certified 'short_circuit_current_rating' (assembly_sccr) evidence. Note: Equipment datasheet lists breaker interrupting_rating (AIC), which does not establish assembly SCCR per NEC 110.10 / UL 1558.",
+      "responsible_party": "Meridian Switchgear Co (Synthetic)",
+      "required_evidence": "Certified UL/IEEE test report or stamped vendor datasheet stating short_circuit_current_rating >= 65.0 kA.",
+      "operational_consequence": "Procurement compliance for PO-2026-1003 remains UNRESOLVED; delivery release and installation cannot be verified.",
+      "priority": "HIGH",
+      "status": "DRAFT"
+    },
+    {
+      "rfi_id": "RFI-002",
+      "subject": "Clarify short circuit current rating for PO-2026-1005 (EQ-005)",
+      "affected_record_id": "PO-105",
+      "affected_record_type": "PurchaseOrder",
+      "requirement_id": "project-meridian-spec-rev2-REQ-003",
+      "missing_parameter": "short_circuit_current_rating",
+      "question": "Please provide certified documentation establishing short_circuit_current_rating (assembly_sccr) for UPS Input Switchgear Lineup E (MOD-206-05) under PO-2026-1005. Reason: Missing certified 'short_circuit_current_rating' (assembly_sccr) evidence. Note: Equipment datasheet lists breaker interrupting_rating (AIC), which does not establish assembly SCCR per NEC 110.10 / UL 1558.",
+      "responsible_party": "ApexGrid Electrical Mfg (Synthetic)",
+      "required_evidence": "Certified UL/IEEE test report or stamped vendor datasheet stating short_circuit_current_rating >= 65.0 kA.",
+      "operational_consequence": "Procurement compliance for PO-2026-1005 remains UNRESOLVED; delivery release and installation cannot be verified.",
+      "priority": "HIGH",
+      "status": "DRAFT"
+    }
+  ],
+  "administrative_revalidation_items": [
+    {
+      "po_id": "PO-101",
+      "submittal_id": "SUB-101",
+      "compliance_state": "SATISFIED"
+    },
+    {
+      "po_id": "PO-102",
+      "submittal_id": "SUB-102",
+      "compliance_state": "VIOLATED"
+    },
+    {
+      "po_id": "PO-103",
+      "submittal_id": "SUB-103",
+      "compliance_state": "UNRESOLVED"
+    },
+    {
+      "po_id": "PO-104",
+      "submittal_id": "SUB-104",
+      "compliance_state": "SATISFIED"
+    },
+    {
+      "po_id": "PO-105",
+      "submittal_id": "SUB-105",
+      "compliance_state": "UNRESOLVED"
+    }
+  ],
+  "schedule_and_recovery": {
+    "baseline_completion_day": 112,
+    "recovery_status": "OPTIMAL",
+    "readiness_status": "CONDITIONAL_PARTIAL_RECOVERY",
+    "partial_recovery": true,
+    "optimality_proven": true,
+    "recommended_plan": {
+      "plan_id": "PLAN-01",
+      "is_recommended": true,
+      "actions": [
+        "Full Expedited Reorder from Backup Vendor (Air-Freight)"
+      ],
+      "direct_cost_cents": 23000000,
+      "disruption_cost_cents": 2000000,
+      "direct_plus_disruption_usd": 250000.0,
+      "delay_days": 4,
+      "delay_cost_usd": 140000.0,
+      "total_impact_usd": 390000.0,
+      "completion_day": 116,
+      "constraint_checks": {
+        "technical_compliance": true,
+        "budget_within_cap": true,
+        "inventory_exclusive": true,
+        "crew_resources_ok": true,
+        "approvals_satisfied": true,
+        "deadline_met": true
+      },
+      "required_approvals": []
+    },
+    "alternative_pareto_plans": [
+      {
+        "plan_id": "PLAN-02",
+        "is_recommended": false,
+        "actions": [
+          "Split Package: Reallocate 1 Yard Unit + 1 Alt Vendor Expedite"
+        ],
+        "direct_cost_cents": 16000000,
+        "disruption_cost_cents": 1500000,
+        "direct_plus_disruption_usd": 175000.0,
+        "delay_days": 9,
+        "delay_cost_usd": 315000.0,
+        "total_impact_usd": 490000.0,
+        "completion_day": 121,
+        "constraint_checks": {
+          "technical_compliance": true,
+          "budget_within_cap": true,
+          "inventory_exclusive": true,
+          "crew_resources_ok": true,
+          "approvals_satisfied": true,
+          "deadline_met": true
+        },
+        "required_approvals": []
+      },
+      {
+        "plan_id": "PLAN-03",
+        "is_recommended": false,
+        "actions": [
+          "OEM Factory Bus Upgrade to 65 kA + Metering (PO-102)",
+          "Parallel Double-Shift Switchgear Installation Crew"
+        ],
+        "direct_cost_cents": 14500000,
+        "disruption_cost_cents": 1800000,
+        "direct_plus_disruption_usd": 163000.0,
+        "delay_days": 14,
+        "delay_cost_usd": 490000.0,
+        "total_impact_usd": 653000.0,
+        "completion_day": 126,
+        "constraint_checks": {
+          "technical_compliance": true,
+          "budget_within_cap": true,
+          "inventory_exclusive": true,
+          "crew_resources_ok": true,
+          "approvals_satisfied": true,
+          "deadline_met": true
+        },
+        "required_approvals": []
+      },
+      {
+        "plan_id": "PLAN-04",
+        "is_recommended": false,
+        "actions": [
+          "OEM Factory Bus Upgrade to 65 kA + Metering (PO-102)"
+        ],
+        "direct_cost_cents": 14500000,
+        "disruption_cost_cents": 0,
+        "direct_plus_disruption_usd": 145000.0,
+        "delay_days": 18,
+        "delay_cost_usd": 630000.0,
+        "total_impact_usd": 775000.0,
+        "completion_day": 130,
+        "constraint_checks": {
+          "technical_compliance": true,
+          "budget_within_cap": true,
+          "inventory_exclusive": true,
+          "crew_resources_ok": true,
+          "approvals_satisfied": true,
+          "deadline_met": true
+        },
+        "required_approvals": []
+      }
+    ],
+    "rejected_options": [
+      {
+        "action_id": "OPT-WAIVER-CHEAP",
+        "title": "Unapproved Safety-Critical 50 kA Deviation Waiver",
+        "quoted_cost_usd": 12000.0,
+        "violated_constraints": [
+          "UNAPPROVED_SAFETY_CRITICAL_WAIVER"
+        ],
+        "reasons": [
+          "Unapproved safety-critical deviation: cannot be included in verified feasible recovery plans."
+        ]
+      },
+      {
+        "action_id": "OPT-BUDGET-OVER",
+        "title": "Dedicated Charter Flight Custom Build (Over Budget Cap)",
+        "quoted_cost_usd": 420000.0,
+        "violated_constraints": [
+          "EXCEEDS_BUDGET_CAP"
+        ],
+        "reasons": [
+          "Option cost ($420,000.00) exceeds procurement budget cap ($350,000.00)."
+        ]
+      }
+    ],
+    "financial_assumptions": {
+      "budget_cap_cents": 35000000,
+      "budget_cap_usd": 350000.0,
+      "daily_delay_cost_cents": 3500000,
+      "daily_delay_cost_usd": 35000.0,
+      "available_crew_units": 10
+    }
+  },
+  "execution_metadata": {
+    "delta": {
+      "agent": "Delta Intelligence",
+      "mode": "offline_hybrid",
+      "model": "tfidf_char_word_cosine_v1",
+      "external_api_cost_usd": 0.0,
+      "latency_ms": 426.9,
+      "enable_unit_norm": true,
+      "apply_precedence": true
+    },
+    "impact": {
+      "agent": "Impact Intelligence",
+      "evidence_gating_enabled": true,
+      "latency_ms": 13.74
+    },
+    "recovery": {
+      "agent": "Recovery Intelligence",
+      "latency_ms": 164.21
+    },
+    "external_api_cost_usd": 0.0
+  },
+  "known_limitations": [
+    "Default offline runtime parses digital PDF/DOCX/TXT/CSV only (no raster OCR).",
+    "Unrecognized parameters or missing qualifiers conservatively remain UNRESOLVED.",
+    "Draft RFIs require human authorization prior to external vendor dispatch."
+  ]
+}

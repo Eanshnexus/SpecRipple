@@ -9,16 +9,17 @@ flowchart LR
     Docs["Project Documents<br/>(PDF Specs, Addenda, Datasheets,<br/>PO CSVs, Schedule, Recovery Catalog)"] --> Ingest["Ingestion & Security Layer<br/>(SHA-256, Path/Size Guards)"]
     Ingest --> Delta["Specialist 1: Delta Intelligence<br/>Clause Segmentation + TF-IDF Alignment<br/>+ Pint Unit Norm + Precedence"]
     Delta --> Impact["Specialist 2: Impact Intelligence<br/>Typed Dependency Graph + 3-State Compliance<br/>+ Evidence Checker + Confidence + RFIs"]
-    Impact --> EvCheck["Independent Evidence Verifier<br/>(evidence_check.py:<br/>SHA-256 + Verbatim/Normalized Spans)"]
+    Impact --> EvCheck["Independent Evidence Verifier<br/>(evidence_check.py + DocumentSnapshot:<br/>SHA-256 + Verbatim/Normalized Spans)"]
     Impact --> Recovery["Specialist 3: Recovery Intelligence<br/>CPM Schedule Engine + OR-Tools CP-SAT<br/>Pareto Cost-vs-Delay Optimizer"]
     Ingest --> SQLite["SQLite Job & Review Store<br/>(Idempotency, Checkpoints, RFIs)"]
     Delta --> SQLite
     Impact --> SQLite
     Recovery --> SQLite
-    SQLite --> REST["FastAPI REST API<br/>(/api/projects, /simulate, /upload)"]
-    SQLite --> MCP["Official Python MCP Server<br/>(stdio: diff, assess, plan, simulate)"]
+    SQLite --> Cert["Decision Certificate Exporter<br/>(PDF + JSON with Disclaimers)"]
+    SQLite --> REST["FastAPI REST API<br/>(/api/projects, /simulate, /upload, /certificate)"]
+    SQLite --> MCP["Official Python MCP Server<br/>(stdio: 9 tools incl. certificate)"]
     MCP --> Amber["Kaya Amber Simulator<br/>(scripts/amber_simulator.py)"]
-    REST --> React["React + TypeScript UI<br/>(Ripple Graph, Gantt, Pareto, Vault)"]
+    REST --> React["React + TypeScript UI<br/>(Focused Ripple Graph, Gantt, Pareto, Vault)"]
 ```
 
 ## Five-Stage ECMR Pipeline

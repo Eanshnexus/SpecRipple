@@ -19,6 +19,7 @@ from specripple.compliance.evaluator import (
 )
 from specripple.confidence.calibrator import ConfidenceCalibrator
 from specripple.evidence_check import verify_finding_evidence
+from specripple.ingestion.snapshot import GLOBAL_SNAPSHOT_STORE, SnapshotStore
 from specripple.scheduling.cpm import compute_cpm_schedule
 from specripple.schemas.evidence import EscalationInfo, FindingContract, RfiDraft
 from specripple.schemas.impact import (
@@ -50,9 +51,12 @@ def run_impact_intelligence(
     enable_evidence_gating: bool = True,
     apply_compound: bool = True,
     calibrator: ConfidenceCalibrator | None = None,
+    snapshot_store: SnapshotStore | None = None,
 ) -> ImpactIntelligenceOutput:
     """Execute Impact Intelligence using Delta output + ingested ProjectBundle."""
     t0 = time.perf_counter()
+    snap_store = snapshot_store or GLOBAL_SNAPSHOT_STORE
+    run_snapshots: dict[tuple[str, str], Any] = {}
 
     eq_by_id = {eq.equipment_id: eq for eq in bundle.equipment}
     po_by_eq: dict[str, list[Any]] = {}
@@ -66,11 +70,12 @@ def run_impact_intelligence(
             sub_by_po[sub.po_id] = sub
         sub_by_eq[sub.equipment_id] = sub
 
-    # Focus selective propagation on MATERIAL and AMBIGUOUS changes (plus compound linked)
+    # Evaluate MATERIAL, AMBIGUOUS, and EQUIVALENT_REWRITE changes.
+    # EQUIVALENT_REWRITE verifies preserved compliance without triggering revalidation.
     relevant_changes: list[RequirementChange] = [
         c
         for c in delta_output.changes
-        if c.change_category in ("MATERIAL", "AMBIGUOUS")
+        if c.change_category in ("MATERIAL", "AMBIGUOUS", "EQUIVALENT_REWRITE")
         and (apply_compound or c.compound_group_id is None or c.parameter == "short_circuit_current_rating")
     ]
 
@@ -121,13 +126,16 @@ def run_impact_intelligence(
                 conf_details = res.conflict_details
                 missing_reason = res.missing_reason
 
-            # Independent evidence verification gate
+            # Independent evidence verification gate: uses each EvidenceItem.claimed_value
+            # so multi-span AMBIGUOUS citations verify cleanly against their own source values.
             ev_status, ev_validations = verify_finding_evidence(
                 evidence_items=ev_list,
                 project_dir=project_dir,
                 filepath_map=filepath_map,
-                expected_values=[req.value, obs_val],
+                expected_values=None,
                 claim_tokens=[req.parameter.replace("_", " "), str(req.value or ""), str(obs_val or "")],
+                snapshot_store=snap_store,
+                run_snapshots=run_snapshots,
             )
 
             if enable_evidence_gating and ev_status == "failed" and eval_state != "UNRESOLVED":
@@ -163,6 +171,8 @@ def run_impact_intelligence(
 
             reval_req = bool(sub_rec and sub_rec.invalidated_by_material_change and chg.change_category == "MATERIAL")
             proc_amend = eval_state == "VIOLATED"
+            # Technical escalation (RFI) occurs strictly for UNRESOLVED findings, conflicts, or low confidence;
+            # administrative submittal revalidation on SATISFIED items does NOT create an RFI.
             escalate = (eval_state == "UNRESOLVED") or (conf < esc_thresh) or ev_conflict
 
             escalation: EscalationInfo | None = None
@@ -224,7 +234,7 @@ def run_impact_intelligence(
                 revalidation_required=reval_req,
                 procurement_amendment_required=proc_amend,
                 schedule_risk=(eval_state in {"VIOLATED", "UNRESOLVED"}),
-                human_review_required=escalate or reval_req,
+                human_review_required=escalate,
                 evidence_conflict=ev_conflict,
                 conflict_details=conf_details,
                 observed_value=obs_val,

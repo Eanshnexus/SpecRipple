@@ -11,6 +11,7 @@ Uses:
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +23,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from specripple.evidence_check import compute_file_sha256
 from specripple.extraction.units import normalize_quantity
+from specripple.ingestion.snapshot import GLOBAL_SNAPSHOT_STORE
 from specripple.schemas.evidence import EvidenceItem
 from specripple.schemas.procurement import EquipmentAttribute
 from specripple.schemas.requirements import TechnicalRequirement
@@ -98,6 +100,31 @@ PARAMETER_DESCRIPTORS: dict[str, tuple[str, str, list[str]]] = {
         "maximum operating ambient temperature degc degf celsius fahrenheit",
         ["operating ambient temperature", "ambient temperature"],
     ),
+    "thd_input": (
+        "input_harmonic_distortion",
+        "total harmonic distortion thd input current percentage ieee 519",
+        ["total harmonic distortion", "thd", "harmonic distortion"],
+    ),
+    "efficiency": (
+        "equipment_efficiency_pct",
+        "minimum full-load efficiency double conversion energy efficiency percent",
+        ["double conversion efficiency", "full-load efficiency", "efficiency"],
+    ),
+    "static_pressure": (
+        "external_static_pressure",
+        "external static pressure fan airflow pascals kpa crah",
+        ["external static pressure", "static pressure"],
+    ),
+    "acoustic_level": (
+        "acoustic_noise_limit",
+        "sound pressure level acoustic attenuation noise limit dba at 7m",
+        ["acoustic", "sound pressure", "noise limit", "dba"],
+    ),
+    "frequency": (
+        "system_frequency_hz",
+        "nominal system frequency hertz hz 50hz 60hz",
+        ["system frequency", "nominal frequency", "frequency"],
+    ),
 }
 
 _PARAM_NAMES = list(PARAMETER_DESCRIPTORS.keys())
@@ -112,7 +139,8 @@ _CLAUSE_START_RE = re.compile(
 
 _QTY_RE = re.compile(
     r"([-+]?\d+(?:,\d{3})*(?:\.\d+)?)\s*"
-    r"(kAIC|kA|kVA|MVA|kV|kWth|kW|MW|tons?|TR|degC|degF|°C|°F|mins?|hrs?|cycles|Hz|Pa|kPa|V|A|%)\b",
+    r"(kAIC|kA|kVA|MVA|kV|kWth|kW|MW|tons?|TR|degC|degF|°C|°F|mins?|hrs?|cycles|Hz|Pa|kPa|dBA|V|A|%)"
+    r"(?=$|[\s\.,;:)\]])",
     re.IGNORECASE,
 )
 
@@ -125,7 +153,10 @@ def sanitize_untrusted_text(text: str) -> str:
 
 
 def read_document_pages(path: Path) -> list[tuple[int, str]]:
-    """Return list of (1-based page_number, canonical_text) for PDF, DOCX, or TXT/MD."""
+    """Return list of (1-based page_number, canonical_text) via verified SnapshotStore."""
+    snap, _ = GLOBAL_SNAPSHOT_STORE.get_or_build(path.parent, path.name, path.name)
+    if snap is not None and snap.pages:
+        return [(idx, sanitize_untrusted_text(txt)) for idx, txt in enumerate(snap.pages, start=1)]
     suffix = path.suffix.lower()
     if suffix == ".pdf":
         pages: list[tuple[int, str]] = []
@@ -145,21 +176,26 @@ def read_document_pages(path: Path) -> list[tuple[int, str]]:
     return []
 
 
+@lru_cache(maxsize=4096)
 def _identify_parameter(text: str) -> tuple[str, str, float]:
     """Identify canonical parameter & rating_semantic without conflating AIC/Withstand/SCCR."""
     lower = text.lower()
-    # Check unambiguous physical distinctions first
+    norm_lower = lower.replace("_", " ").replace("-", " ")
+    # Prioritize clause subject/header (before ':') to avoid false matches on boilerplate body text
+    subject_part = norm_lower.split(":", 1)[0]
     for param, (semantic, _, anchors) in PARAMETER_DESCRIPTORS.items():
+        if param.replace("_", " ") in norm_lower:
+            return param, semantic, 0.98
         for anchor in anchors:
-            if anchor in lower:
+            if anchor in lower or anchor.replace("-", " ") in norm_lower:
                 return param, semantic, 0.96
 
-    # Semantic TF-IDF fallback for paraphrased/unseen templates
-    q_vec = _PARAM_VEC.transform([lower])
+    # Semantic TF-IDF fallback restricted to the clause subject/title with strict threshold
+    q_vec = _PARAM_VEC.transform([subject_part])
     sims = cosine_similarity(q_vec, _PARAM_MATRIX)[0]
     best_idx = int(np.argmax(sims))
     best_sim = float(sims[best_idx])
-    if best_sim >= 0.22:
+    if best_sim >= 0.42:
         param = _PARAM_NAMES[best_idx]
         return param, PARAMETER_DESCRIPTORS[param][0], round(min(0.92, 0.55 + best_sim * 0.45), 3)
 
@@ -197,14 +233,14 @@ def _infer_applies_to(text: str) -> list[str]:
     lower = text.lower()
     cats: list[str] = []
     mapping = {
-        "switchgear": ["switchgear", "bus", "sccr", "metering", "enclosure"],
+        "switchgear": ["switchgear", "bus", "sccr", "metering", "enclosure", "harmonic", "thd"],
         "circuit_breakers": ["breaker", "interrupting", "aic", "kaic"],
         "distribution": ["distribution", "panelboard", "switchboard", "sccr"],
         "transformers": ["transformer", "kva", "mva"],
-        "ups_systems": ["ups", "uninterruptible", "battery"],
-        "generators": ["generator", "fuel tank"],
+        "ups_systems": ["ups", "uninterruptible", "battery", "harmonic", "thd", "double conversion", "efficiency"],
+        "generators": ["generator", "fuel tank", "acoustic", "sound pressure", "dba"],
         "chillers": ["chiller", "cooling"],
-        "crah_units": ["crah", "cooling"],
+        "crah_units": ["crah", "cooling", "static pressure"],
     }
     for cat, kws in mapping.items():
         if any(kw in lower for kw in kws):
@@ -314,6 +350,7 @@ def extract_requirements_from_document(
                 role="extracted_requirement",
                 document_hash=doc_hash,
                 extraction_method="pymupdf_clause_parser",
+                claimed_value=val,
             )
             reqs.append(
                 TechnicalRequirement(
@@ -356,6 +393,7 @@ def extract_datasheet_attributes(
     current_eq: str | None = None
 
     for page_num, page_text in pages:
+        search_cursor = 0
         for raw_line in page_text.splitlines():
             line = raw_line.strip()
             if not line:
@@ -421,7 +459,11 @@ def extract_datasheet_attributes(
                         val = raw_val_str
                         canon_val = raw_val_str
 
-                idx = page_text.find(line)
+                idx = page_text.find(line, search_cursor)
+                if idx < 0:
+                    idx = page_text.find(line)
+                if idx >= 0:
+                    search_cursor = idx + len(line)
                 ev = EvidenceItem(
                     document_id=document_id,
                     document_version=document_version,
@@ -433,6 +475,7 @@ def extract_datasheet_attributes(
                     role="equipment_attribute",
                     document_hash=doc_hash,
                     extraction_method="pymupdf_datasheet_parser",
+                    claimed_value=val,
                 )
                 by_eq.setdefault(eq_id, []).append(
                     EquipmentAttribute(

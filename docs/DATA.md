@@ -23,7 +23,9 @@ SpecRipple uses a **truth-first synthetic dataset** generated programmatically b
 | `val` | 40 | `20000–20039` | Switchgear, Breakers, Distribution | `ufgs_tabular`, `csi_narrative`, `engineer_memo` | Confidence calibrator fitting & threshold selection |
 | `test_a` (Held-Out) | 40 | `30000–30039` | Switchgear, Breakers, Distribution | `family_heldout_modular` (unseen in dev/val) | Unseen document & paraphrase generalization |
 | `test_b` (Held-Out) | 20 | `40000–40019` | UPS, Generators, Chillers, CRAH | `family_mep_generalization` | Cross-domain equipment generalization |
-| `scale` | 1 | `90001` | Switchgear, Breakers, Distribution (520 POs) | `family_ufgs_tabular` | Large-scale latency & solver scaling benchmark |
+| `test_b_v2` (Untouched) | 20 | `70000–70019` | UPS, CRAH, Generators (`thd_input`, `efficiency`, `static_pressure`, `acoustic_level`) | `family_mep_generalization` | Untouched Phase 2 cross-domain evaluation |
+| `fresh_seed` (Untouched) | 15 | `89000–89014` | Switchgear, Breakers, Distribution | `family_heldout_modular` | Post-freeze untouched seed check |
+| `scale` | 5 sizes (`50..1000` POs) | `90001` | Switchgear, Breakers, Distribution | `family_ufgs_tabular` | Cold vs. Warm `DocumentSnapshot` scalability benchmark |
 
 ## Source Inspiration & Limitations
 

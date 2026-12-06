@@ -80,7 +80,7 @@ make audit
 .\.venv\Scripts\python.exe scripts/amber_simulator.py project-meridian
 ```
 
-Exposed MCP tools (`src/specripple/mcp_server.py`): `list_projects`, `ingest_project`, `diff_specification`, `assess_impact`, `plan_recovery`, `simulate_recovery`, `analyze_change`, `get_job`.
+Exposed MCP tools (`src/specripple/mcp_server.py`): `list_projects`, `ingest_project`, `diff_specification`, `assess_impact`, `plan_recovery`, `simulate_recovery`, `analyze_change`, `get_job`, `export_decision_certificate`.
 
 ## 6. Supported Document Formats
 
@@ -90,25 +90,31 @@ Exposed MCP tools (`src/specripple/mcp_server.py`): `list_projects`, `ingest_pro
 
 ## 7. Data Generation & Synthetic Disclosure
 
-All projects (including **Project Meridian — Data Centre Expansion**), suppliers, equipment IDs, and dollar values in `datasets/` are **synthetic** and produced by our truth-first generator (`src/specripple/datagen/`) across 5 isolated template families (`120 dev`, `40 val`, `40 Test A unseen templates`, `20 Test B MEP generalization`, `15 fresh-seed`, `1 520-commitment scale`). Ground truth is stored strictly outside runtime inputs in `benchmarks/ground_truth/`. See [`docs/DATA.md`](docs/DATA.md) and [`SOURCES.md`](SOURCES.md).
+All projects (including **Project Meridian — Data Centre Expansion**), suppliers, equipment IDs, and dollar values in `datasets/` are **synthetic** and produced by our truth-first generator (`src/specripple/datagen/`) across isolated template families (`120 dev`, `40 val`, `40 Test A unseen templates`, `20 Test B MEP generalization`, `20 untouched Test B v2`, `15 fresh-seed`, `25 multi-PO optimization contention cases`, and `50–1,000 commitment scale curves`). Ground truth is stored strictly outside runtime inputs in `benchmarks/ground_truth/`. See [`docs/DATA.md`](docs/DATA.md) and [`SOURCES.md`](SOURCES.md).
 
 ## 8. Measured Evaluation Results
 
 All figures below come directly from [`results/RESULTS.json`](results/RESULTS.json) (`scripts/run_evaluation.py`):
 
-| Benchmark / Split | Change F1 | 3-State Acc | Violation F1 | False Alarm Rate | Opt. Gap | Mean Latency |
+| Benchmark / Split | Change F1 | 3-State Acc | Violation F1 | False Alarm Rate | Verbatim Evid. | Mean Latency |
 |---|---|---|---|---|---|---|
-| **Test A (Unseen Templates, n=40)** | **97.87%** | **96.88%** | **100.0%** | **6.25%** | **0.00%** | **432.8 ms** |
-| **Test B (MEP Generalization, n=20)** | **100.0%** | **75.00%** | **100.0%** | **0.00%** | **0.00%** | **302.8 ms** |
-| **Fresh-Seed Untouched (n=15)** | **96.55%** | **95.00%** | **100.0%** | **10.00%** | **0.00%** | **307.4 ms** |
-| **B0 — Text-Only Diff** | 42.48% | 0.00% | — | 100.0% | — | — |
+| **Test A (Unseen Templates, n=40)** | **97.87%** | **96.88%** (CI95: 92.9%–98.7%) | **100.0%** | **6.25%** | **100.0%** | **465.1 ms** |
+| **Test B Original (MEP, n=20)** | **100.0%** | **100.0%** (up from 75.0%) | **100.0%** | **0.00%** | **100.0%** | **274.8 ms** |
+| **Test B v2 Untouched (MEP, n=20)** | **100.0%** | **100.0%** (CI95: 95.4%–100%) | **100.0%** | **0.00%** | **100.0%** | **458.8 ms** |
+| **Fresh-Seed Untouched (n=15)** | **97.73%** | **96.67%** | **100.0%** | **6.67%** | **100.0%** | **1741.8 ms** |
+| **B0 — Text-Only Diff** | 42.48% | N/A | N/A | N/A | — | — |
 | **B1 — Propagate Everything** | 97.87% | 25.00% | — | 100.0% | — | — |
-| **B2 — Rule-Only (No Semantic)** | 83.64% | 96.88% | 100.0% | 6.25% | 0.00% | 368.1 ms |
+| **B2 — Rule-Only (No Semantic)** | 83.64% | 96.88% | 100.0% | 6.25% | 100.0% | 318.6 ms |
 
-- **Confidence Calibration (Val-fitted Logistic Calibrator on Test A):** Brier = `0.1246`, ECE = `0.0176`.
-- **Evidence Verbatim Match Rate:** `94.92%` (Test A), `100.0%` (Test B).
-- **Scale Test (`scale-520-dc`, 520 commitments):** `100.0%` 3-state accuracy, `19.94 MB` peak memory, `6.66 ms` CP-SAT recovery solve, `110.0 s` end-to-end.
-- **Hardcoding Audit:** `scripts/audit_hardcoding.py` passes with `0` violations.
+- **Confidence Calibration (Val-fitted Finding-Validity Calibrator on Test A):** Brier = `0.1748`, ECE = `0.0145`.
+- **Multi-PO Optimization Challenge Suite (`n=25` contention instances):** SpecRipple CP-SAT achieved `100.0%` feasibility (`0.0%` constraint violations, `0.00%` optimality gap vs. exact brute-force optimum), compared to `0.0%` feasibility for `greedy_cheapest` / `greedy_min_delay` and `20.0%` for `coordinated_heuristic`.
+- **Independent Adversarial Suite:** `4/4` (`100%`) passed (unit scoping, AIC vs. SCCR isolation, SHA-256 1-byte tamper invalidation, incomplete recovery infeasibility, unseen-parameter abstention).
+- **Scale Curve (`scale-520-dc` & `1,000` POs via immutable `DocumentSnapshot` store):**
+  - **520 commitments:** Reduced from `110,019 ms` (v1) to `5,245.55 ms` cold (**21x faster**) and `832.02 ms` warm (**132x faster**), `26.4 MB` peak memory, `100.0%` 3-state accuracy, `100.0%` verbatim evidence.
+  - **1,000 commitments:** `12,467.10 ms` cold / `1,784.49 ms` warm, `50.51 MB` peak memory, `100.0%` accuracy & verbatim evidence.
+- **Hardcoding Audit:** `scripts/audit_hardcoding.py` passes with `0` violations across production backend & frontend code.
+
+> **Decision Certificate Export:** Every assessment exports an audit-ready PDF & JSON **Procurement Change Decision Certificate** via `/api/projects/{project_id}/certificate.pdf` (and `.json`) or MCP `export_decision_certificate`.
 
 ## 9. Models, Costs & Latency
 

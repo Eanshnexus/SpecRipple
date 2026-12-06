@@ -36,15 +36,33 @@ export const RecoveryIntelligenceView: React.FC<RecoveryViewProps> = ({ recovery
             <h2 className="panel-title">Cost vs. Delay Pareto Frontier (OR-Tools CP-SAT)</h2>
             <div style={{ fontSize: 12, color: "var(--ink-secondary)" }}>
               Solver: <span className="mono">{recovery.solver_name}</span> · Status:{" "}
-              <span className="mono">{recovery.status}</span> · Optimal:{" "}
+              <span className="mono">{recovery.status}</span> · Readiness:{" "}
+              <span className="mono">{recovery.readiness_status ?? recovery.status}</span> · Optimal:{" "}
               <span className="mono">{recovery.optimality_proven ? "PROVEN" : "FEASIBLE"}</span> · Runtime:{" "}
               <span className="mono">{recovery.solver_runtime_ms} ms</span>
             </div>
           </div>
-          <span className={`badge ${recovery.status === "OPTIMAL" ? "badge-green" : "badge-amber"}`}>
-            {recovery.pareto_frontier.length} Non-Dominated Plan(s)
-          </span>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <span className={`badge ${recovery.status === "OPTIMAL" ? "badge-green" : "badge-amber"}`}>
+              {recovery.pareto_frontier.length} Non-Dominated Plan(s)
+            </span>
+            <a
+              className="btn"
+              href={`/api/projects/${encodeURIComponent(recovery.project_id)}/certificate.pdf`}
+              download
+            >
+              Export Decision Certificate (PDF)
+            </a>
+          </div>
         </div>
+
+        {recovery.partial_recovery && (
+          <div className="callout-banner callout-hypothetical" style={{ marginBottom: 12 }}>
+            <strong>Conditional / Partial Recovery Readiness:</strong> These plans resolve confirmed violations, while{" "}
+            {recovery.unresolved_blockers.length} unresolved requirement(s) still await RFI certification. Full project
+            readiness is conditional on resolving open RFIs.
+          </div>
+        )}
 
         {recovery.infeasibility_reasons.length > 0 && (
           <div className="callout-banner" style={{ borderLeftColor: "var(--status-red)", background: "var(--status-red-bg)" }}>
@@ -56,7 +74,7 @@ export const RecoveryIntelligenceView: React.FC<RecoveryViewProps> = ({ recovery
           <div className="two-col" style={{ alignItems: "center" }}>
             <div style={{ height: 240 }}>
               <ResponsiveContainer width="100%" height="100%">
-                <ScatterChart margin={{ top: 12, right: 20, bottom: 16, left: 12 }}>
+                <ScatterChart margin={{ top: 14, right: 20, bottom: 20, left: 26 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e0d8" />
                   <XAxis
                     type="number"
@@ -71,14 +89,44 @@ export const RecoveryIntelligenceView: React.FC<RecoveryViewProps> = ({ recovery
                     dataKey="cost_usd"
                     name="Direct + Disruption Cost"
                     tick={{ fontSize: 11 }}
-                    tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+                    tickFormatter={(v) => `$${Math.round(Number(v) / 1000)}k`}
+                    label={{
+                      value: "Direct Cost ($k USD)",
+                      angle: -90,
+                      position: "insideLeft",
+                      dx: -12,
+                      style: { textAnchor: "middle" },
+                      fontSize: 11,
+                    }}
                   />
                   <Tooltip
-                    formatter={(val: unknown, name: string) =>
-                      name.includes("Cost") ? [`$${Number(val).toLocaleString()}`, name] : [`${val} days`, name]
-                    }
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const pt = payload[0].payload as Record<string, unknown>;
+                      return (
+                        <div className="panel" style={{ padding: "8px 10px", fontSize: 12 }}>
+                          <div className="mono" style={{ fontWeight: 700 }}>
+                            {String(pt.plan_id)} {pt.recommended ? "[RECOMMENDED]" : ""}
+                          </div>
+                          <div>Cost: ${Number(pt.cost_usd).toLocaleString()}</div>
+                          <div>Delay: +{String(pt.delay_days)} days</div>
+                          <div>Total Impact: ${Number(pt.total_impact_usd).toLocaleString()}</div>
+                        </div>
+                      );
+                    }}
                   />
-                  <Scatter name="Pareto Plans" data={frontierData} fill="#34566a" isAnimationActive={false} />
+                  <Scatter
+                    name="Alternative Pareto Plans"
+                    data={frontierData.filter((d) => !d.recommended)}
+                    fill="#34566a"
+                    isAnimationActive={false}
+                  />
+                  <Scatter
+                    name="Recommended Plan"
+                    data={frontierData.filter((d) => d.recommended)}
+                    fill="#28745b"
+                    isAnimationActive={false}
+                  />
                 </ScatterChart>
               </ResponsiveContainer>
             </div>

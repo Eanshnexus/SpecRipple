@@ -131,13 +131,13 @@ class SpecRippleService:
         idem_key = compute_idempotency_key(
             bundle.project_id,
             [d.document_hash for d in bundle.documents],
-            config_tag=config_tag,
+            config_tag=f"{config_tag}@v2.1",
         )
         if force_rerun:
             idem_key = f"{idem_key}-{len(self.job_store.list_jobs(bundle.project_id)) + 1}"
 
         job, existed = self.job_store.create_or_get_job(bundle.project_id, idem_key)
-        if existed and job.status == "COMPLETED":
+        if existed and job.status == "COMPLETED" and job.recovery_result and "readiness_status" in job.recovery_result:
             return job
 
         return self.resume_job(job.job_id, bundle=bundle, fmap=fmap, pdir=pdir)
