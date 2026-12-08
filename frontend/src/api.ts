@@ -17,7 +17,13 @@ async function reqJson<T>(url: string, init?: RequestInit): Promise<T> {
   return resp.json() as Promise<T>;
 }
 
-export async function fetchHealth(): Promise<{ status: string; offline_mode: boolean; mcp_server: string }> {
+export async function fetchHealth(): Promise<{
+  status: string;
+  offline_mode: boolean;
+  public_demo_mode?: boolean;
+  uploads_enabled?: boolean;
+  mcp_server: string;
+}> {
   return reqJson("/health");
 }
 

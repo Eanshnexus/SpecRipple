@@ -173,8 +173,9 @@ export const HumanReviewView: React.FC<{
   projectId: string;
   job: JobRecord;
   initialReviews: HumanReviewItem[];
+  publicDemo?: boolean;
   onInspectEvidence: (title: string, evidence: EvidenceItem[]) => void;
-}> = ({ projectId, job, initialReviews, onInspectEvidence }) => {
+}> = ({ projectId, job, initialReviews, publicDemo = false, onInspectEvidence }) => {
   const [reviews, setReviews] = useState<HumanReviewItem[]>(initialReviews);
   const [notesMap, setNotesMap] = useState<Record<string, string>>({});
 
@@ -205,8 +206,9 @@ export const HumanReviewView: React.FC<{
           <div className="editorial-eyebrow">Human-in-the-Loop Escalation</div>
           <h2 className="editorial-title">Targeted RFI Drafts &amp; Unresolved Findings ({rfis.length})</h2>
           <p className="editorial-sub">
-            SpecRipple drafts targeted RFIs and logs human acknowledgements in SQLite—never sending external supplier
-            communications automatically or overriding missing technical evidence.
+            {publicDemo
+              ? "Public demo mode simulates RFI acknowledgements in your current browser view only without persisting changes across visitors."
+              : "SpecRipple drafts targeted RFIs and logs human acknowledgements in SQLite—never sending external supplier communications automatically or overriding missing technical evidence."}
           </p>
         </div>
         <span className="badge badge-amber">{unresolvedEvals.length} Unresolved Link(s)</span>
@@ -297,7 +299,10 @@ export const HumanReviewView: React.FC<{
   );
 };
 
-export const AgentConsoleView: React.FC<{ job: JobRecord }> = ({ job }) => {
+export const AgentConsoleView: React.FC<{ job: JobRecord; publicDemo?: boolean }> = ({
+  job,
+  publicDemo = false,
+}) => {
   const deltaMeta = job.delta_result?.execution_metadata ?? {};
   const impactMeta = job.impact_result?.execution_metadata ?? {};
   const recMeta = job.recovery_result?.execution_metadata ?? {};
@@ -309,8 +314,12 @@ export const AgentConsoleView: React.FC<{ job: JobRecord }> = ({ job }) => {
   } | null>(null);
 
   useEffect(() => {
+    if (publicDemo) {
+      setMcpInfo(null);
+      return;
+    }
     fetchMcpTools().then(setMcpInfo).catch(() => {});
-  }, []);
+  }, [publicDemo]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -387,9 +396,19 @@ export const AgentConsoleView: React.FC<{ job: JobRecord }> = ({ job }) => {
           <span className="badge badge-blue">Local Simulation (Not Kaya Production)</span>
         </div>
         <div style={{ fontSize: 12.5, marginBottom: 10 }}>
-          Kaya's Amber agent connects locally via stdio MCP (
-          <span className="mono">python scripts/amber_simulator.py {job.project_id}</span>), discovering live
-          registered tools directly from <span className="mono">specripple.mcp_server</span>.
+          {publicDemo ? (
+            <div className="callout-banner callout-hypothetical" style={{ marginBottom: 10 }}>
+              <strong>Public Demo Safeguard:</strong> Unauthenticated runtime MCP introspection and execution endpoints
+              are disabled on the public web host. Clone the repository to test the live 9-tool stdio server via{" "}
+              <span className="mono">scripts/amber_simulator.py {job.project_id}</span>.
+            </div>
+          ) : (
+            <>
+              Kaya&apos;s Amber agent connects locally via stdio MCP (
+              <span className="mono">python scripts/amber_simulator.py {job.project_id}</span>), discovering live
+              registered tools directly from <span className="mono">specripple.mcp_server</span>.
+            </>
+          )}
         </div>
         {mcpInfo && mcpInfo.tools.length > 0 && (
           <table className="data-table" style={{ marginBottom: 12 }}>
@@ -704,9 +723,10 @@ export const BenchmarkLabView: React.FC = () => {
   );
 };
 
-export const ByodUploadView: React.FC<{ onProjectCreated: (projectId: string) => void }> = ({
-  onProjectCreated,
-}) => {
+export const ByodUploadView: React.FC<{
+  onProjectCreated: (projectId: string) => void;
+  publicDemo?: boolean;
+}> = ({ onProjectCreated, publicDemo = false }) => {
   const [name, setName] = useState("Custom Substation Revision");
   const [budgetUsd, setBudgetUsd] = useState(350000);
   const [delayCostUsd, setDelayCostUsd] = useState(25000);
@@ -717,6 +737,10 @@ export const ByodUploadView: React.FC<{ onProjectCreated: (projectId: string) =>
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (publicDemo) {
+      setStatus("Document upload is disabled in restricted public demonstration mode.");
+      return;
+    }
     if (!files || files.length === 0) {
       setStatus("Please select at least an original and revised specification file (.pdf, .docx, or .txt).");
       return;
@@ -791,9 +815,20 @@ export const ByodUploadView: React.FC<{ onProjectCreated: (projectId: string) =>
               </div>
               <input type="file" multiple accept=".pdf,.docx,.txt,.md,.csv,.json" onChange={(e) => setFiles(e.target.files)} />
             </label>
-            <button type="submit" className="btn btn-copper" disabled={uploading}>
-              {uploading ? "Uploading & Running ECMR..." : "Upload & Run Assessment"}
+            <button type="submit" className="btn btn-copper" disabled={uploading || publicDemo}>
+              {publicDemo
+                ? "Disabled in Public Demo Mode"
+                : uploading
+                  ? "Uploading & Running ECMR..."
+                  : "Upload & Run Assessment"}
             </button>
+            {publicDemo && (
+              <div className="callout-banner callout-hypothetical">
+                <strong>Public Demonstration Restriction:</strong> File uploads and server disk mutations are disabled at
+                the backend (<span className="mono">HTTP 403</span>) on Render. Run SpecRipple locally to evaluate your
+                own specifications and datasheets.
+              </div>
+            )}
             {status && <div className="callout-banner">{status}</div>}
             {warnings.length > 0 && (
               <div className="callout-banner callout-hypothetical">

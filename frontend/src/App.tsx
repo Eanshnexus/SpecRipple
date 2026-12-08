@@ -19,6 +19,7 @@ import {
   Upload,
 } from "lucide-react";
 import {
+  fetchHealth,
   fetchProjectDetails,
   fetchProjects,
   runAnalyzeProject,
@@ -200,6 +201,7 @@ export function App() {
   const [reviews, setReviews] = useState<HumanReviewItem[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [publicDemo, setPublicDemo] = useState<boolean>(false);
 
   const [revFilter, setRevFilter] = useState<string>("ALL");
   const [matrixFilter, setMatrixFilter] = useState<"ALL" | "ACTION" | "VIOLATED" | "UNRESOLVED" | "SATISFIED">("ALL");
@@ -254,6 +256,9 @@ export function App() {
   };
 
   useEffect(() => {
+    fetchHealth()
+      .then((h) => setPublicDemo(Boolean(h.public_demo_mode)))
+      .catch(() => {});
     fetchProjects()
       .then((list) => {
         setProjects(list);
@@ -473,6 +478,14 @@ export function App() {
         </header>
 
         <main className="workspace">
+          {publicDemo && (
+            <div className="callout-banner callout-hypothetical">
+              <strong>Public Demonstration Notice:</strong> Restricted read-only synthetic{" "}
+              <strong>Project Meridian</strong> environment. External AI inference, custom document uploads, shared
+              persisted edits, and MCP runtime endpoints are disabled on this public host.
+            </div>
+          )}
+
           {error && (
             <div className="callout-banner" style={{ borderLeftColor: "var(--status-red)", background: "var(--status-red-bg)" }}>
               {error}
@@ -975,16 +988,18 @@ export function App() {
               projectId={bundle.project_id}
               job={job}
               initialReviews={reviews}
+              publicDemo={publicDemo}
               onInspectEvidence={(title, ev) => setDrawer({ title, evidence: ev })}
             />
           )}
 
-          {activeTab === "console" && job && <AgentConsoleView job={job} />}
+          {activeTab === "console" && job && <AgentConsoleView job={job} publicDemo={publicDemo} />}
 
           {activeTab === "benchmarks" && <BenchmarkLabView />}
 
           {activeTab === "upload" && (
             <ByodUploadView
+              publicDemo={publicDemo}
               onProjectCreated={(newId) => {
                 fetchProjects().then(setProjects);
                 setSelectedId(newId);
