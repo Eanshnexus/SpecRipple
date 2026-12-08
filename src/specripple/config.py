@@ -36,7 +36,16 @@ class Settings:
 
     @classmethod
     def load(cls, root_dir: Path | None = None) -> "Settings":
-        base = root_dir or Path(__file__).resolve().parents[2]
+        if root_dir is not None:
+            base = root_dir
+        elif os.getenv("SPECRIPPLE_ROOT_DIR"):
+            base = Path(os.environ["SPECRIPPLE_ROOT_DIR"]).resolve()
+        else:
+            source_candidate = Path(__file__).resolve().parents[2]
+            if (source_candidate / "datasets").is_dir() or (source_candidate / "frontend").is_dir():
+                base = source_candidate
+            else:
+                base = Path.cwd().resolve()
         public_demo_mode = os.getenv("SPECRIPPLE_PUBLIC_DEMO_MODE", "false").lower() == "true"
 
         default_db = (

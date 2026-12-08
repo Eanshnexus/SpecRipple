@@ -148,3 +148,23 @@ def test_public_demo_payload_size_and_rate_limiting(tmp_path: Path) -> None:
         assert client.post("/api/projects/project-meridian/analyze").status_code == 429
         # Health checks remain exempt from rate limits
         assert client.get("/api/health").status_code == 200
+
+
+def test_public_demo_serves_built_frontend_via_env_root_dir(monkeypatch, tmp_path: Path) -> None:
+    worktree_root = Path(__file__).resolve().parents[1]
+    dist_index = worktree_root / "frontend" / "dist" / "index.html"
+    if not dist_index.is_file():
+        return
+    monkeypatch.setenv("SPECRIPPLE_ROOT_DIR", str(worktree_root))
+    monkeypatch.setenv("SPECRIPPLE_PUBLIC_DEMO_MODE", "true")
+    monkeypatch.setenv("SPECRIPPLE_DB_PATH", str(tmp_path / "env_root_demo.db"))
+    cfg = Settings.load()
+    assert cfg.root_dir == worktree_root.resolve()
+    with TestClient(create_app(cfg), raise_server_exceptions=False) as client:
+        root_resp = client.get("/")
+        assert root_resp.status_code == 200
+        assert "text/html" in root_resp.headers["content-type"]
+        assert '<div id="root"></div>' in root_resp.text
+        assert client.head("/").status_code == 200
+        assert client.get("/api/health").status_code == 200
+        assert client.get("/api/benchmarks").status_code == 200
